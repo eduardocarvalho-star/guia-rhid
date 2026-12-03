@@ -1,0 +1,859 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Base RHiD</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: cabeçalho fixo com busca global, abas por área (início, módulos, trilhas, suporte, colunas, glossário), leitura em coluna única de até 62rem. */
+:root{
+  --bg:#f2f5f9; --surface:#ffffff; --surface2:#e6ecf4; --fg:#0a2347; --muted:#53667f; --line:#d0dae6;
+  --accent:#0a2a57; --accent-fg:#ffffff; --accent-soft:#e1eaf6; --green:#2fe03a; --warn:#8a5700; --warn-soft:#fbefd5; --ok:#1c6b3a; --ok-soft:#dcf1e3;
+  --hl:#ffe58a;
+  --font-d:"Space Grotesk","Segoe UI",system-ui,sans-serif; --font-b:"Inter","Segoe UI",system-ui,sans-serif; --font-m:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#061a33; --surface:#0b2547; --surface2:#123259; --fg:#eaf1fa; --muted:#9fb4cf; --line:#1e3b63;
+  --accent:#4ef25a; --accent-fg:#04210a; --accent-soft:#12365a; --green:#4ef25a; --warn:#f0c26a; --warn-soft:#3a2f14; --ok:#7fd69b; --ok-soft:#173826; --hl:#2c6a2a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#061a33; --surface:#0b2547; --surface2:#123259; --fg:#eaf1fa; --muted:#9fb4cf; --line:#1e3b63;
+  --accent:#4ef25a; --accent-fg:#04210a; --accent-soft:#12365a; --green:#4ef25a; --warn:#f0c26a; --warn-soft:#3a2f14; --ok:#7fd69b; --ok-soft:#173826; --hl:#2c6a2a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--font-b);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 3rem;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
+.wrap{max-width:62rem;margin:0 auto}
+h1,h2,h3{font-family:var(--font-d);line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px))) 0 calc(-1*max(16px,env(safe-area-inset-right,0px)));padding:.75rem max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:.75rem 1.25rem;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.75rem;white-space:nowrap;text-decoration:none;color:var(--fg)}
+.brand img{height:38px;width:auto}
+.brand .sep{width:1px;height:26px;background:var(--line)}
+.brand b{font:700 1.15rem var(--font-d);letter-spacing:-.01em}
+.brand .logo-l{display:block;mix-blend-mode:multiply}
+.brand .logo-d{display:none;mix-blend-mode:screen}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand .logo-l{display:none}:root:not([data-theme="light"]) .brand .logo-d{display:block}}
+:root[data-theme="dark"] .brand .logo-l{display:none}
+:root[data-theme="dark"] .brand .logo-d{display:block}
+.hero{margin:0 0 1.5rem;border-radius:12px;overflow:hidden;background:#062a54}
+.hero img{display:block;width:100%;height:clamp(10rem,30vw,16rem);object-fit:cover;object-position:center}
+.foot{display:flex;gap:.9rem;align-items:center}
+.foot img{width:40px;height:40px;border-radius:10px;flex:none}
+.search{flex:1 1 16rem;position:relative;min-width:0}
+.search input{width:100%;font:inherit;padding:.6rem 2.2rem .6rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.search input::placeholder{color:var(--muted)}
+.search kbd{position:absolute;right:.6rem;top:50%;transform:translateY(-50%);font:12px var(--font-m);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 .35rem;pointer-events:none}
+.search.has kbd{display:none}
+.clear{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:1.1rem;padding:.2rem .5rem;display:none}
+.search.has .clear{display:block}
+nav.tabs{display:flex;gap:.25rem;overflow-x:auto;margin-top:.5rem;scrollbar-width:none}
+nav.tabs a:first-child{margin-left:auto}
+nav.tabs a:last-child{margin-right:auto}
+nav.tabs a{padding:.55rem .9rem;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--fg);border-color:var(--green)}
+nav.tabs a:hover{color:var(--fg)}
+
+main{padding-top:1.5rem}
+.lead{color:var(--muted);max-width:60ch;margin:.5rem 0 0}
+.page-h{display:flex;flex-direction:column;gap:.25rem;margin-bottom:1.25rem}
+.page-h h1{font-size:1.75rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.75rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;display:flex;flex-direction:column;gap:.35rem;text-decoration:none;color:var(--fg);min-width:0}
+a.card:hover{border-color:var(--accent)}
+.card h3{font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.cap{font:600 .72rem var(--font-m);color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+.entry{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.75rem;margin-bottom:2rem}
+.entry .card{background:var(--accent-soft);border-color:transparent}
+.entry .card h3{color:var(--fg)}
+.sec-h{font-size:1.1rem;margin:2rem 0 .75rem}
+
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.3rem .8rem;font-size:.85rem;text-decoration:none;color:var(--fg)}
+.chip[aria-pressed="true"],.chip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+
+article.mod{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.25rem 1.25rem 1.5rem}
+article.mod h2{font-size:1.5rem;margin:.25rem 0 .5rem}
+.path{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.75rem 0 0}
+.path code{font:.85rem var(--font-m);background:var(--surface2);padding:.25rem .55rem;border-radius:6px;overflow-wrap:anywhere}
+.copy{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:.2rem .6rem;font-size:.8rem}
+.copy:hover{border-color:var(--accent)}
+article.mod h3{font-size:1rem;margin:1.4rem 0 .4rem}
+article.mod ul{margin:0;padding-left:1.2rem}
+article.mod li{margin:.25rem 0}
+.tip{margin-top:1.25rem;background:var(--warn-soft);color:var(--fg);border-radius:8px;padding:.7rem .9rem;font-size:.92rem}
+.tip b{color:var(--warn)}
+.rel{margin-top:1.5rem;border-top:1px solid var(--line);padding-top:1rem}
+.rel a{display:block;padding:.2rem 0}
+.pager{display:flex;justify-content:space-between;gap:.75rem;margin-top:1rem;flex-wrap:wrap}
+.pager a{text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.5rem .8rem;font-size:.9rem;min-width:0}
+.pager a:hover{border-color:var(--accent)}
+
+details.faq{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:.5rem}
+details.faq summary{cursor:pointer;padding:.8rem 1rem;font-weight:600;list-style:none;display:flex;gap:.75rem;align-items:flex-start}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::before{content:"+";font:600 1.1rem var(--font-m);color:var(--accent);width:1rem;flex:none}
+details.faq[open] summary::before{content:"–"}
+details.faq .ans{padding:0 1rem 1rem 2.75rem}
+details.faq .ans p{margin:.2rem 0 .6rem}
+details.faq .ans ol,details.faq .ans ul{margin:.2rem 0 .6rem;padding-left:1.2rem}
+.tag{font:600 .7rem var(--font-m);background:var(--surface2);color:var(--muted);padding:.1rem .45rem;border-radius:4px;text-transform:uppercase;letter-spacing:.03em}
+.src{font-size:.85rem;color:var(--muted)}
+
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:34rem}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .75rem var(--font-m);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+td.n{font-weight:600;white-space:nowrap}
+dl.gloss{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.1rem 1.25rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.5rem 1rem;margin:0}
+dl.gloss dt{font-weight:600;padding:.6rem 0;border-bottom:1px solid var(--line)}
+dl.gloss dd{margin:0;padding:.6rem 0;border-bottom:1px solid var(--line)}
+dl.gloss dt:last-of-type,dl.gloss dd:last-of-type{border-bottom:0}
+
+.track{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:1rem}
+.track-h{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.track h2{font-size:1.2rem}
+.prog{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:.7rem 0 .4rem}
+.prog i{display:block;height:100%;background:var(--green);width:0;transition:width .25s}
+.steps{list-style:none;margin:.5rem 0 0;padding:0}
+.steps li{display:flex;gap:.75rem;padding:.6rem 0;border-top:1px solid var(--line)}
+.steps input{width:1.15rem;height:1.15rem;margin-top:.2rem;flex:none;accent-color:var(--accent)}
+.steps label{flex:1;min-width:0;cursor:pointer}
+.steps .t{font-weight:600}
+.steps .note{color:var(--muted);font-size:.9rem;display:block}
+.steps a{font-size:.85rem}
+.steps li.done .t{text-decoration:line-through;color:var(--muted)}
+.reset{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:.85rem;padding:0}
+
+.res{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.8rem 1rem;margin-bottom:.5rem;display:block;text-decoration:none;color:var(--fg)}
+.res:hover{border-color:var(--accent)}
+.res .tt{font-weight:600;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.res .sn{color:var(--muted);font-size:.9rem;margin-top:.2rem;overflow-wrap:anywhere}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:1.5rem;text-align:center;color:var(--muted)}
+footer{margin:2.5rem 0 0;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+.foot span{flex:1;min-width:0;overflow-wrap:anywhere}
+
+/* guia de consulta: busca em destaque, perfis, passo a passo */
+body.home .search{display:none}
+.hero2{background:radial-gradient(circle at 100% 0,#2fe03a 0 4rem,transparent 4.05rem),#062a54;color:#fff;border-radius:14px;padding:1.75rem 1.5rem 1.5rem;margin-bottom:1rem}
+.hero2 h1{font-size:clamp(1.5rem,4.2vw,2.1rem);padding-right:3rem}
+.hero2 p{margin:.4rem 0 0;color:#d6e3f5;max-width:44ch}
+.hero2 .big{margin-top:1.1rem}
+.hero2 input{width:100%;font:inherit;font-size:1.05rem;padding:.9rem 1.1rem;border-radius:10px;border:2px solid transparent;background:#fff;color:#0a2347}
+.hero2 input::placeholder{color:#5b6b80}
+.hero2 input:focus-visible{outline:3px solid #2fe03a;outline-offset:1px}
+.hero2 .sugs{margin:.9rem 0 0}
+.hero2 .sugs>span{color:#b9cde8;font-size:.85rem}
+.hero2 .chip{background:rgb(255 255 255/.12);border-color:rgb(255 255 255/.3);color:#fff}
+.hero2 .chip:hover{background:rgb(255 255 255/.22)}
+.notice{display:flex;gap:.5rem 1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--warn-soft);border-radius:10px;padding:.65rem 1rem;margin-bottom:.5rem;font-size:.92rem}
+.sec-h.first{margin-top:1.5rem}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.75rem}
+.role{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.2rem}
+.role b{font:600 1rem var(--font-d)}
+.role span{color:var(--muted);font-size:.88rem}
+.role:hover{border-color:var(--accent)}
+.role[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--green);background:var(--accent-soft)}
+.card.start{background:var(--accent-soft);border-color:transparent}
+.more{margin:.6rem 0 0;font-size:.92rem}
+.help{margin-top:1.5rem;background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:.8rem 1rem;color:var(--muted);font-size:.92rem}
+.help b{color:var(--fg)}
+details.faq .ans ol.st{list-style:none;counter-reset:s;margin:.4rem 0 .8rem;padding:0}
+details.faq .ans ol.st li{counter-increment:s;display:flex;gap:.75rem;padding:.35rem 0;align-items:flex-start}
+details.faq .ans ol.st li::before{content:counter(s);flex:none;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--accent);color:var(--accent-fg);font:600 .8rem var(--font-m);display:grid;place-items:center;margin-top:.1rem}
+details.faq .ans ol.st li span{flex:1;min-width:0}
+details.faq .ans .tip{margin:.4rem 0 .6rem}
+/* organização: menu lateral, abas internas, breadcrumb */
+.layout{display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:1.75rem;align-items:start}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,6rem) + 1rem);max-height:calc(100vh - var(--hh,6rem) - 2rem);overflow-y:auto}
+.side summary{display:none;cursor:pointer;font-weight:600;padding:.7rem 1rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;list-style:none}
+.side summary::-webkit-details-marker{display:none}
+.side nav{display:flex;flex-direction:column;gap:1px}
+.sg{font:600 .7rem var(--font-m);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:1rem .6rem .3rem}
+.sg:first-child{padding-top:0}
+.side nav a{padding:.4rem .6rem;border-radius:6px;text-decoration:none;color:var(--fg);font-size:.92rem;border-left:3px solid transparent}
+.side nav a:hover{background:var(--surface2)}
+.side nav a[aria-current="page"]{background:var(--accent-soft);font-weight:600;border-left-color:var(--green)}
+.crumb{display:flex;gap:.5rem;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:.75rem}
+.crumb a{color:var(--muted)}
+.crumb b{color:var(--fg);font-weight:600}
+.toc{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:1rem}
+.toc .chip{font-size:.8rem;padding:.2rem .65rem}
+.grp-h{font:600 .75rem var(--font-m);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:1.5rem 0 .6rem}
+.grp-h:first-child{margin-top:0}
+.sugs{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:1.25rem}
+.pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.pill{display:flex;gap:.6rem;align-items:center;padding:.5rem .9rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--fg);font-weight:500}
+.pill small{font:600 .75rem var(--font-m);color:var(--muted)}
+.pill:hover{border-color:var(--accent)}
+.pill[aria-current="page"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--green);font-weight:600}
+.chip small{font:600 .72rem var(--font-m);opacity:.75}
+.tools{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin:.25rem 0 .75rem;flex-wrap:wrap}
+.acts{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.6rem;font-size:.88rem}
+.tag.nx{background:var(--green);color:#052b0c;margin-left:.4rem}
+details.faq{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--hh,6rem) + 12px)}
+details.faq summary:hover{background:var(--surface2);border-radius:10px}
+details.faq[open]{border-color:var(--accent)}
+article.mod h3{scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--hh,6rem) + 12px)}
+.pager a{display:flex;flex-direction:column;gap:.1rem;max-width:48%}
+.pager a.r{text-align:right;margin-left:auto}
+.pager small{color:var(--muted);font-size:.75rem}
+.card{transition:border-color .15s,transform .15s}
+a.card:hover{transform:translateY(-1px)}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--surface2) 40%,transparent)}
+.up{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:1.1rem;box-shadow:0 2px 10px rgb(0 0 0/.15);z-index:15}
+.up:hover{border-color:var(--accent)}
+.up[hidden]{display:none}
+@media (max-width:820px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:1rem}
+  .side{position:static;max-height:none;overflow:visible}
+  .side summary{display:flex;justify-content:space-between;gap:.5rem}
+  .side summary::after{content:"▾";color:var(--muted)}
+  .side nav{margin-top:.4rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.6rem}
+}
+@media (max-width:560px){
+  .page-h h1{font-size:1.45rem}
+  .foot{flex-direction:column;text-align:center;gap:.6rem}
+  article.mod{padding:1rem}
+  dl.gloss{grid-template-columns:1fr}
+  dl.gloss dt{border-bottom:0;padding-bottom:0}
+  details.faq .ans{padding-left:1rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#inicio" aria-label="Casa Magalhães, página inicial"><img class="logo-l" src="img/logo-cor.png" alt="Casa Magalhães"><img class="logo-d" src="img/logo-branco.png" alt=""></a>
+    <div class="search" id="searchBox">
+      <input id="q" type="search" autocomplete="off" placeholder="Digite sua dúvida: esqueci de bater o ponto, justificar falta, 5x2…" aria-label="Buscar no guia">
+      <kbd>/</kbd>
+      <button class="clear" id="clr" type="button" aria-label="Limpar busca">×</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Áreas"></nav>
+</header>
+<main id="view"></main>
+<footer><div class="foot"><img src="img/cm.jpg" alt=""><span>Guia de consulta Casa Magalhães, baseado no Manual RHiD (Control iD, 2023). Os passos e regras seguem o manual; a divisão por perfil, as dicas, as perguntas frequentes e a ordem dos primeiros passos são orientações de apoio montadas a partir dele. O módulo Escala 5x2 e as perguntas da categoria Legislação usam fontes externas ao manual, indicadas em cada página. Nomes de menu e telas podem mudar em versões mais novas do sistema.</span></div></footer>
+</div>
+
+<script>
+/* ---------- Dados ---------- */
+const MODS=[
+{id:"acesso",cap:"1–2",t:"Acesso, requisitos e níveis de acesso",path:"https://rhid.com.br/",
+ s:"O RHiD é um sistema de controle de ponto 100% web, na nuvem, sem instalação local. Este módulo cobre o primeiro acesso, o que o cliente precisa ter e o que cada perfil enxerga.",
+ b:[["Como acessar",["Abrir https://rhid.com.br/ e entrar com o e-mail e a senha dados pelo fornecedor ou pelo administrador do sistema.","A navegação é feita pela guia lateral, organizada em itens e subitens (Cadastros, Apuração e cálculo, Relatórios, entre outros)."]],
+  ["Requisitos do sistema",["Web: navegador Chrome.","Android: versão 5.0 ou superior. iOS: versão 11 ou superior.","Não funciona em aparelhos de arquitetura x86 de 32 bits e não é homologado para Android Go Edition."]],
+  ["Níveis de acesso",["Administrador: acessa todas as funções, cadastra, altera e exclui, faz a apuração, gera relatórios e cria perfis de acesso.","Operador: o administrador cria vários perfis e define o que cada um acessa. Existe um perfil padrão de exemplo, que pode ser alterado.","Funcionário: marca ponto pela web (se permitido), faz a própria apuração, insere justificativas e faz alterações conforme necessário."]],
+  ["Como o ponto flui na empresa",["1) Marcações: REP (Portaria 1510 ou outro fabricante), coletores REP-P da Portaria 671 (iDFace, iDFlex, iDClass), app mobile, navegador ou lançamentos manuais.","2) Controle de ponto: cadastro de horários e regras, importação das marcações, apuração, relatórios e arquivo para a folha.","3) Folha de pagamento: importação do arquivo de eventos gerado pelo RHiD e emissão do holerite."]]],
+ tip:"O sistema já tem os layouts dos principais sistemas de folha. O arquivo pode ser customizado (layout e eventos) para outros sistemas."},
+
+{id:"funcionarios",cap:"3.1",t:"Cadastro de funcionários",path:"Cadastros › Funcionários",
+ s:"Tela onde se cadastra, edita e exclui funcionários. O cadastro é dividido em abas que controlam desde o cargo até as permissões de marcação por web, REP e celular.",
+ b:[["Abas do cadastro",["Informações gerais: departamento, centro de custo, cargo, número na folha, número da CTPS e superior direto.","Dados pessoais: RG, CPF, endereço etc. Preenchimento não obrigatório.","Identificação Web: e-mail e senha do funcionário (os mesmos do aplicativo), permissão para marcar ponto pela web, exigência de foto, e se pode inserir pontos e justificativas.","Acesso no REP: código, senha, privilégios de administrador no aparelho e cartão RFID.","Biometria: cadastro da digital pelo leitor iDBio, enviada depois ao REP.","Mobile: autorização para marcar pelo celular, exigência de foto, fluxo de aprovação, modo quiosque e cerca geográfica."]],
+  ["Importação em lote",["Por CSV: na listagem, clicar nos três pontos ao lado de Adicionar, escolher Importar CSV, baixar o arquivo de exemplo e seguir o mesmo formato.","Pelo REP iDClass: Equipamentos › Importar usuários, escolher o REP e importar."]],
+  ["Depois de preencher",["Clicar em Salvar. O funcionário já pode ter o ponto apurado."]]],
+ tip:"Se o funcionário diz que não vê a opção de marcar ponto no app ou na web, o primeiro lugar a conferir são as abas Identificação Web e Mobile do cadastro dele."},
+
+{id:"cadastros",cap:"3.2–3.7",t:"Empresas, departamentos, cargos, centros de custo, demissão e feriados",path:"Cadastros › Empresas | Departamentos | Cargos | Centros de custo | Motivos de Demissão | Feriados",
+ s:"Cadastros de apoio. Todos seguem o mesmo padrão: lista, botão Adicionar no canto superior direito, Salvar, e opções de editar ou excluir.",
+ b:[["Empresas",["Informar nome, nome fantasia, CNPJ e outros dados. Permite várias empresas e filtros e relatórios por empresa.","Responsável legal: CPF, nome, cargo e e-mail. Esses dados são transmitidos ao REP na comunicação.","Logo: aparece nos relatórios gerados."]],
+  ["Departamentos",["Informar o nome e, se desejado, o fluxo de aprovação dos funcionários do departamento.","Servem para relatórios por departamento, para limitar o que um operador enxerga e para definir quais pessoas vão para cada REP."]],
+  ["Cargos, centros de custo e motivos de demissão",["Cargos e centros de custo: basta o nome. A lista mostra a quantidade de funcionários em cada um.","Motivos de demissão: o sistema traz motivos padrão e permite cadastrar outros, que ficam no registro do funcionário desligado."]],
+  ["Feriados",["Definir nome e data. Se repete todo ano, pode informar qualquer ano no campo data.","Por padrão vale para todos. Desmarcando Todos os funcionários, dá para aplicar só a certas empresas, departamentos ou horários.","Ao salvar, o feriado é aplicado na apuração dos funcionários afetados."]]],
+ tip:"Feriado que não aparece para parte dos funcionários costuma ser filtro de aplicação (empresa, departamento ou horário) mal configurado."},
+
+{id:"rep",cap:"4",t:"REP: cadastro e comunicação",path:"Equipamentos › Equipamentos",
+ s:"Para o sistema conversar com o relógio é preciso cadastrar o equipamento e escolher a forma de comunicação.",
+ b:[["Cadastro do equipamento",["Informações gerais: nome, modelo, endereço IP e porta gravados no aparelho, usuário e senha de comunicação, número de série e a empresa que usa o REP.","Vínculos: enviar todos os dados ou filtrar o envio por empresa, departamento ou funcionário.","Horário: Escrever horário sincroniza o relógio do REP com o servidor; Ler horário do dispositivo mostra o que está gravado no aparelho.","A lista de equipamentos pode ser exportada em CSV pelos três pontos ao lado de Adicionar."]],
+  ["Comunicação direta",["Cabo ethernet do REP ao modem ou roteador.","As marcações chegam quando o usuário vai em Equipamentos › Baixar AFD, seleciona o aparelho e clica em Baixar AFD."]],
+  ["Comunicação via iDCloud",["Sincronização automática, sem intervenção. Basta cadastrar o REP normalmente e ativar a opção no aparelho.","O aparelho precisa estar na rede. O sistema ignora IP e porta, que só são necessários para forçar a sincronização pela rede."]],
+  ["Comunicação via arquivo",["Pen-drive na porta USB não fiscal do REP.","Usar as opções de Importação de AFD, Importar usuários e Exportar usuários. IP e porta são ignorados."]]],
+ tip:"Marcações não chegando: confira IP, porta, usuário, senha, número de série e empresa no cadastro. A inserção correta desses dados é o que permite a comunicação."},
+
+{id:"massa",cap:"5",t:"Atribuições em massa",path:"Config. Horários › Atribuições em massa (ou Apuração e cálculo › Atribuições em massa)",
+ s:"Aplica uma mudança a vários funcionários de uma vez.",
+ b:[["Passo a passo",["Escolher o tipo de atribuição e clicar em Próximo.","Definir os filtros: empresas, departamentos, horários, funcionários etc.","Preencher a terceira tela, que varia conforme o tipo.","Clicar em Salvar atribuição."]],
+  ["Tipos de atribuição",["Horário: atribui um horário semanal ou cíclico, com dia de início.","Jornada: define a jornada de cada dia. As jornadas precisam estar cadastradas antes. Escolhe-se início e fim, clica em Prosseguir e «pinta-se» os dias numa tabela.","Batidas de ponto: folgas, dias neutros, compensados ou almoço livre em um período.","Grupos e Cargos: altera cargos, departamentos e outros grupos de trabalho.","Justificativa: aplica justificativa a faltas e atrasos, com data e hora de início e término."]]],
+ tip:"Para mudar o horário de um funcionário só em um dia, sem mexer no cadastro, use Jornada."},
+
+{id:"horarios",cap:"6",t:"Cadastro de horários e regras de cálculo",path:"Config. Horário › Horários",
+ s:"Parte mais importante do sistema: é aqui que ficam as regras de cálculo de horas extras, faltas e atrasos.",
+ b:[["Tipos de horário",["Semanal: cada dia da semana com seus horários de entrada e saída.","Cíclico: repete a cada X dias, sem ligação com dia da semana. Exemplos do manual: 12x36 (trabalha 1 dia das 8:00 às 20:00 e folga no segundo) e 5x1 (7:00 por dia durante 5 dias e folga no sexto).","Jornada: muda o horário em um dia específico. Cadastrada para um só dia, aceita cor para aparecer no diagrama da atribuição em massa."]],
+  ["Opções do horário",["Noturno: início, término, fator de horas e horário de fechamento noturno (até quando as marcações contam no dia anterior).","Almoço livre: marcado, o funcionário sai quando quiser. Desmarcado, saída fora do previsto gera atraso e trabalho no horário de almoço gera hora extra.","Compensado: flexibiliza entrada e saída. Desmarcado, entrar mais cedo gera hora extra e sair mais cedo gera falta.","Neutro: o dia só é considerado de trabalho se houver marcação. Em caso de falta, entende-se como folga e não desconta."]],
+  ["Parâmetros por aba",["Básicos: marcação automática do horário, permissão de horas extras, tratamento de atrasos e modo de compensação. Passe o mouse sobre o parâmetro para ver a descrição.","Folga nos Intervalos (não refeição), nos parâmetros básicos: define se os minutos dos intervalos previstos no horário contratual, exceto refeições, entram no cálculo de horas trabalhadas. Só vale para intervalos previstos na aba Horário; intervalos não previstos não são afetados.","Tolerâncias: padrão do Art. 58 da CLT, 5 minutos por batida e no máximo 10 minutos por dia.","DSR: dia da semana do descanso e máximo de faltas (em horas) na semana para ter direito.","Horas Extras: modo simples (uma política por tipo de dia: útil, sábado, domingo, feriado; diurna e noturna) ou avançado (várias políticas por ordem de prioridade). Opção Utiliza banco de horas na parte inferior.","Noturno e Avançado: início e fim do noturno, fator em minutos, modo de compensação, desconto de faltas nas horas extras, interjornada."]]],
+ tip:"Cadastre o horário com atenção: qualquer erro aqui se repete em toda a apuração dos funcionários vinculados."},
+
+{id:"apuracao",cap:"7.1–7.2",t:"Apuração de ponto e ponto diário",path:"Apuração e cálculo › Apuração de ponto | Ponto diário",
+ s:"Tela de trabalho do operador: confere marcações, insere pontos e justificativas, vê inconsistências e horas calculadas.",
+ b:[["Usando a tela",["Filtrar por empresa, departamento ou funcionário e informar o período.","Inserir marcação: clicar na célula do tipo (Entrada 1, Saída 1…), digitar o horário, Enter e informar o motivo. Pontos inseridos assim aparecem com (i).","Ponto diário: igual à apuração, mas uma linha por funcionário no dia escolhido."]],
+  ["Visuais de colunas",["Botão Colunas: escolhe um visual pronto ou cria um em Criar visual de colunas (nome, ícone e colunas).","O visual também pode ser usado nos relatórios."]],
+  ["Relatório a partir da apuração",["Ícone de impressora no cabeçalho da tabela.","Escolher visual, funcionários, tipo (Cartão de ponto, Extrato de ponto, Extrato por período ou Folha) e formato (HTML, PDF ou CSV)."]]],
+ tip:"A aba Colunas desta base explica o que cada coluna calcula. Boa para responder «por que apareceu falta/atraso/extra?»."},
+
+{id:"inconsistencias",cap:"7.3",t:"Inconsistências",path:"Cadastros › Tipos de inconsistências | Apuração e cálculo › Inconsistências",
+ s:"Detectam situações excepcionais como atrasos, faltas, horas extras e banco de horas.",
+ b:[["Cadastro",["Campos: nome, Campo (atraso, falta, hora extra, banco de horas ou outro), Considerar a partir de (minutos de tolerância), prioridade (1 é a maior, 10 a menor) e ícone."]],
+  ["Onde aparecem",["Na terceira coluna da tabela de apuração. Passe o mouse no ícone para ver o nome.","Na filtragem da apuração, marque Mostrar apenas inconsistências.","Tela própria em Apuração e cálculo › Inconsistências: filtrar por funcionário, empresa ou departamento e tipo (sem tipo, mostra todos). A tabela aceita inserir marcações e justificativas.","Relatório em PDF ou CSV em Relatórios › Inconsistências, com escolha de colunas."]]]},
+
+{id:"justificativas",cap:"7.4",t:"Justificativas",path:"Cadastros › Tipos de justificativas",
+ s:"Funcionário ou administrador justificam faltas, atrasos, saídas antecipadas e outras ocorrências. O administrador cria os tipos.",
+ b:[["Tipos de justificativa",["Justificar o dia inteiro: vale o dia todo (por exemplo, folga).","Período Específico: vale só para o período informado.","Abonar quantidade de horas: desconsidera uma quantidade de horas de falta ou atraso no dia.","Ajustar quantidade de horas: abona ou adiciona horas de faltas e atrasos.","Relocar extra/falta do dia: envia as extras ou faltas do dia ao banco de horas.","Abonar apenas DSR (não a ausência): a ausência não é abonada, mas o DSR sim."]],
+  ["Inserir na apuração",["Clicar no ícone da terceira coluna (lápis cinza ou ícone de inconsistência) › Justificativas.","Informar tipo, justificativa, início e fim. Conforme o cadastro, pede Texto de justificativa e CID."]],
+  ["Relatório",["Relatórios › Ocorrências, filtrando por funcionário, departamento, empresa, tipo de justificativa e modelo."]]]},
+
+{id:"sobrescrever",cap:"7.5",t:"Substituição de valores calculados",path:"Apuração (ícone da 3ª coluna) › Sobrescrever Valores Calculados",
+ s:"Permite trocar à mão o valor que o sistema calculou em uma coluna, em um dia específico.",
+ b:[["Como fazer",["Clicar no ícone da terceira coluna › Sobrescrever Valores Calculados, escolher a coluna e informar o novo valor.","A substituição fica marcada na apuração e no relatório. A mesma tela lista as substituições do dia.","Com faixas de hora extra no horário, dá para sobrescrever por porcentagem e modalidade."]],
+  ["Regra importante",["Um valor sobrescrito não influencia outras colunas, com duas exceções: Banco Cred/Deb e Banco Saldo.","Mudar Banco Cred/Deb altera Banco Total, Banco Positivo, Banco Negativo e Banco Saldo.","Qualquer mudança no Banco Saldo se propaga para o saldo do dia seguinte."]]],
+ tip:"Se o cliente sobrescreve «Horas Falta» e espera que o total de outra coluna mude, explique que as demais colunas não são recalculadas."},
+
+{id:"ponto-app",cap:"8.1–8.4",t:"App mobile e ponto pelo celular ou web",path:"App RHiD (Android e iOS) | Web › Ponto › Registrar ponto",
+ s:"O app permite marcar ponto, ver histórico e fazer solicitações. Funcionário e gerente entram com o mesmo e-mail e senha do cadastro no RHiD.",
+ b:[["Acessos",["Funcionário: marca ponto e envia solicitações de justificativa, como atestados. Login igual ao cadastrado no funcionário.","Gerente: acompanha marcações da equipe (dentro das restrições de empresa/departamento do operador) e aprova solicitações. Login do cadastro de operador.","Instalação pela Play Store (Android) ou App Store (iOS)."]],
+  ["Marcar ponto no app",["Na tela inicial, Registrar ponto. A localização do dispositivo precisa estar ativada, senão as próximas telas não aparecem.","O app mostra a localização para o usuário conferir e confirmar.","Se o cadastro exige foto, a câmera abre e o ponto é registrado após confirmar a foto. Sem foto, registra após confirmar a localização."]],
+  ["Marcar ponto pela web",["Só se permitido no cadastro. Entrar no RHiD com login e senha, abrir Ponto › Registrar ponto.","A tela mostra localização, latitude e longitude. Se a foto for obrigatória, aparece a câmera."]]],
+ tip:"Se a tela de marcação não aparece, confira se a localização do aparelho está ativada: sem ela, as próximas telas não são mostradas."},
+
+{id:"quiosque",cap:"8.5–8.6",t:"Modo quiosque e locais de trabalho",path:"App › menu lateral › Modo Quiosque | Cadastros › Locais de Trabalho",
+ s:"Quiosque: vários funcionários marcam no mesmo aparelho. Locais de trabalho: cerca geográfica das marcações pelo app.",
+ b:[["Modo quiosque",["Fazer login no app, abrir o menu lateral, Modo Quiosque e confirmar.","Cada pessoa se identifica por PIN, QR Code ou ambos, conforme foi cadastrado, e clica em Registrar ponto.","A localização do dispositivo precisa estar ativada."]],
+  ["Locais de trabalho (cerca geográfica)",["Cadastros › Locais de Trabalho › Adicionar: nome, ponto central no mapa e Raio (metros).","O sistema registra as coordenadas da marcação e alerta o funcionário se estiver fora da cerca.","Marcação fora da cerca aparece com alerta no relatório de marcações mobile.","Os parâmetros de cerca geográfica e do modo quiosque de cada funcionário ficam na aba Mobile do cadastro dele."]]]},
+
+{id:"aprovacoes",cap:"8.7–8.8",t:"Fluxos de aprovação e solicitações",path:"Cadastros › Fluxos de aprovação | Apuração e cálculo › Pendências Aprovação",
+ s:"Alterações de funcionários e operadores (como alteração de ponto e marcações mobile) podem exigir aprovação de um ou mais superiores.",
+ b:[["Criar um fluxo",["Cadastros › Fluxos de aprovação › Adicionar.","Definir nome e modo: Requer aprovação de todos na etapa ou de apenas um na etapa.","Definir quem está sujeito (empresas, departamentos, funcionários, operadores) e as etapas com seus aprovadores."]],
+  ["Aprovar pelo sistema",["Apuração e cálculo › Pendências Aprovação. Ícone V aprova e ícone X recusa."]],
+  ["Solicitações pelo app",["Funcionário: menu › Minhas solicitações › Nova Solicitação. Escolhe o tipo (por exemplo, atestado médico), preenche os dados e pode anexar texto e imagem.","Status: V verde aprovado, ! amarelo em análise, X vermelho recusado. Dá para pesquisar por data.","Gerente: menu › Solicitações Equipe. Escolhe o funcionário, abre a solicitação, clica em Validar e decide se a justificativa é válida (aprova) ou não (recusa)."]]]},
+
+{id:"marcacoes-mobile",cap:"8.9–8.11",t:"Marcações mobile, reconhecimento facial e lembrete",path:"Relatórios › Marcações Mobile",
+ s:"Ferramentas para o operador conferir de onde e como o funcionário marcou pelo celular ou web.",
+ b:[["Relatório de marcações mobile",["Filtros: datas, empresas, funcionários etc.","Mostra a foto da marcação (ou avatar padrão, se não houver foto).","O ícone de mapa, abaixo do horário, mostra onde o funcionário estava e os locais de trabalho cadastrados."]],
+  ["Reconhecimento facial",["Na marcação mobile ou web, a foto tirada é comparada com a foto cadastrada.","Divergências aparecem no relatório de marcações mobile. O ponto não é anulado pelo sistema em caso de divergência."]],
+  ["Lembrete de marcações",["Habilitado nas configurações gerais, vale para todos que usam o app. O lembrete aparece 5 minutos antes do horário.","Usa só o horário padrão do funcionário. Não considera feriados, férias, jornadas atribuídas em dias específicos, folgas manuais nem compensação."]]]},
+
+{id:"relatorios",cap:"9",t:"Relatórios",path:"Relatórios (e Fiscalização para Portarias 1510 e 671)",
+ s:"Visão geral dos relatórios do sistema e onde achar cada um.",
+ b:[["Relatórios de ponto",["Espelho de ponto; Cartão de ponto (PDF, CSV ou HTML, com colunas ou visual salvo); Extrato por período; Inconsistências; Ocorrências (detalhado ou resumido, agrupado por funcionário ou justificativa); Horas Extra (filtros por empresa, departamento, centro de custo, cargo ou horário)."]],
+  ["Gestão e auditoria",["Relatórios Cadastrais: funcionários, empresas etc., em CSV ou PDF.","Relatório de auditoria: inclusões, atualizações e remoções nas tabelas do sistema.","Relatório de AFDs; Alteração de Ponto (filtra por data da alteração, data da solicitação e status de aprovação).","Turnover (Relatórios › Turnover): movimentação, desligamentos, desligamentos passivos (demitidos) e ativos (pediram demissão). O número inicial é o total de funcionários no dia anterior ao início do período."]],
+  ["Fiscalização",["Portaria 1510: Arquivo AFDT, Arquivo ACJEF e Espelho de ponto.","Portaria 671: Arquivo AFD, Arquivo AEJ (empresa e período obrigatórios; filtra por departamento, centro de custo e funcionário) e Espelho de ponto.","Para gerar: informar empresa, funcionário (quando pedido) e período e clicar em Gerar Arquivo, ou em Visualizar no espelho."]]]},
+{id:"escala-5x2",ext:true,cap:"",t:"Escala 5x2: fim da 6x1",path:"Emenda Constitucional 141/2026 e Decreto 13.173/2026",
+ note:"Informação de fontes públicas, fora do manual do RHiD, reunida em 02/12/2026. Não é orientação jurídica. Confirme o texto no Diário Oficial e com a assessoria jurídica ou o sindicato da empresa.",
+ s:"A Emenda Constitucional 141/2026 acabou com a escala 6x1 e instituiu a 5x2. O decreto que a regulamenta fixa o início da jornada de 42 horas em dezembro de 2026.",
+ b:[["O que mudou",["A Emenda Constitucional 141/2026, promulgada em 16/10/2026, acaba com a escala 6x1 e institui a 5x2.","Passam a ser dois dias de descanso remunerado por semana, sem redução de salário.","O decreto regulamentador vale para contratos atuais e novos. Servidores públicos da administração direta e indireta ficam de fora."]],
+  ["Datas",["16/12/2026: início da jornada de 42 horas semanais, segundo o Decreto 13.173, de 19/11/2026.","Dezembro de 2027: jornada de 40 horas semanais.","Algumas fontes citam 15/12 como primeiro dia. Confirme no Diário Oficial."]],
+  ["Jornada e horas extras",["A jornada semanal cai de 44 para 42 horas e depois para 40, em cinco dias.","Na transição, as horas excedentes às oito diárias são distribuídas ao longo da semana. Exemplo da Agência Brasil: 8h24 por dia nos cinco dias.","Depois da transição, o limite é de 8 horas por dia e 40 por semana. Além dele, há hora extra.","O decreto fixa divisores de salário-hora: 210 para 42 horas e 200 para 40 horas. Eles afetam o valor da hora extra e do adicional noturno."]],
+  ["Regimes especiais",["12x36: a compensação ou o pagamento de horas extras ocorre quando a média mensal passa do limite semanal, conforme a negociação coletiva.","Turnos ininterruptos de revezamento: seis horas diárias, salvo convenção ou acordo coletivo. Nesse caso a média semanal mensal não pode passar do novo limite.","Convenções ou acordos coletivos podem, em caráter excepcional, adotar outras escalas, como a 6x1, com média de duas folgas por semana.","O Ministério do Trabalho ainda deve editar ato sobre repouso semanal e regimes especiais. O decreto não informa prazo."]],
+  ["Áreas do manual do RHiD relacionadas",["Horário semanal: horários de entrada e saída de cada dia da semana (módulo Horários e regras).","Tolerâncias, DSR (dia da semana do descanso) e Horas Extras: abas do cadastro de horário.","Horário cíclico: usado para escalas como 12x36.","Atribuições em massa › Horário: troca o horário de vários funcionários e permite definir o dia de início do novo horário.","O manual não descreve configuração específica para a 5x2."]]],
+ src:[["Congresso promulga emenda do fim da 6x1 (Agência Brasil)","https://agenciabrasil.ebc.com.br/politica/noticia/2026-10/congresso-promulga-emenda-do-fim-da-6x1-escala-5x2-comeca-em-60-dias"],["Decreto que regulamenta a escala 5x2 (Senado Notícias)","https://www12.senado.leg.br/noticias/materias/2026/11/19/senadores-comemoram-assinatura-de-decreto-que-regulamenta-escala-5x2"]],
+ tip:"O manual do RHiD não traz instruções específicas para a 5x2 nem para a nova jornada. Antes de alterar horários em massa, confirme o procedimento com o suporte."}
+];
+
+const FAQ=[
+{id:"login",c:"Acesso",q:"Cliente não sabe como entrar no sistema",m:"acesso",a:"<p>O endereço é https://rhid.com.br/. O login é o e-mail e a senha fornecidos pelo fornecedor ou pelo administrador do sistema. Requisito para web: navegador Chrome.</p>"},
+{id:"app-requisitos",c:"App",q:"O app não instala ou não funciona no celular",m:"acesso",a:"<p>Confira os requisitos: Android 5.0 ou superior, iOS 11 ou superior. Não funciona em aparelhos x86 de 32 bits e não é homologado para Android Go Edition.</p>"},
+{id:"sem-opcao-ponto",c:"App",q:"O funcionário não vê a opção de marcar ponto (app ou web)",m:"funcionarios",a:"<p>A marcação depende do cadastro do funcionário. Peça a quem cuida do cadastro de funcionários na sua empresa para conferir:</p><ul><li>Web: aba <b>Identificação Web</b>, permissão para marcar ponto pelo sistema Web.</li><li>Celular: aba <b>Mobile</b>, autorização para marcar pelo aparelho.</li></ul><p>O e-mail e a senha dessas abas são os mesmos usados no app.</p>"},
+{id:"localizacao",c:"App",q:"No app, a tela de registro de ponto não abre",m:"ponto-app",a:"<p>Para marcar ponto é necessário que a localização do dispositivo esteja ativada. Sem isso, as próximas telas não são mostradas. O mesmo vale para o modo quiosque.</p>"},
+{id:"fora-cerca",c:"App",q:"O funcionário marcou fora do local de trabalho",m:"quiosque",a:"<p>Se existe cerca geográfica cadastrada, o sistema alerta o funcionário quando ele está fora do limite e mostra o alerta no <b>Relatório de Marcações Mobile</b>. O ícone de mapa nesse relatório mostra onde a marcação foi feita.</p>"},
+{id:"facial",c:"App",q:"Apareceu divergência no reconhecimento facial. O ponto vale?",m:"marcacoes-mobile",a:"<p>A divergência é mostrada no relatório de marcações mobile, mas o sistema não anula o ponto.</p>"},
+{id:"lembrete",c:"App",q:"O lembrete de marcação não respeita feriado ou jornada especial",m:"marcacoes-mobile",a:"<p>É o comportamento esperado: o lembrete (5 minutos antes) usa só o horário padrão do funcionário e ignora feriados, férias, jornadas de dias específicos, folgas manuais e compensação.</p>"},
+{id:"rep-nao-chega",c:"REP",q:"As marcações do relógio não chegam ao sistema",m:"rep",a:"<p>Veja como o REP está comunicando:</p><ul><li><b>Direta:</b> a baixa não é automática. Ir em Equipamentos › Baixar AFD, selecionar o aparelho e clicar em Baixar AFD.</li><li><b>iDCloud:</b> a opção precisa estar ativa no aparelho e ele precisa estar na rede. Sincroniza sozinho.</li><li><b>Arquivo:</b> exportar do REP por pen-drive e usar Importação de AFD no sistema.</li></ul><p>Confira também os dados do cadastro do equipamento (IP, porta, usuário, senha, número de série e empresa). No iDCloud e na comunicação por arquivo, IP e porta são ignorados.</p>"},
+{id:"horario-rep",c:"REP",q:"O horário do relógio está diferente do servidor",m:"rep",a:"<p>No cadastro do REP, aba <b>Horário</b>: use <b>Escrever horário</b> para sincronizar o aparelho com o servidor, ou <b>Ler horário do dispositivo</b> para ver o que está gravado.</p>"},
+{id:"importar-func",c:"REP",q:"Como importar funcionários de uma vez",m:"funcionarios",a:"<p>Duas formas: por arquivo CSV (três pontos ao lado de Adicionar › Importar CSV, seguindo o arquivo de exemplo) ou direto do REP iDClass (Equipamentos › Importar usuários).</p>"},
+{id:"esqueceu-ponto",c:"Apuração",q:"Funcionário esqueceu de bater o ponto. Como corrigir?",m:"apuracao",a:"<ol><li>Apuração e cálculo › Apuração de ponto, filtrar funcionário e período.</li><li>Clicar na célula do tipo de marcação (por exemplo, Saída 2) e digitar o horário.</li><li>Enter e informar o motivo.</li></ol><p>O ponto inserido aparece com (i). Se o fluxo de aprovação da empresa se aplica a alterações de ponto, a alteração depende de aprovação. O funcionário só insere pontos e justificativas se isso estiver permitido na aba Identificação Web do cadastro dele.</p>"},
+{id:"falta-indevida",c:"Apuração",q:"Aparece falta, mas o funcionário trabalhou",m:"apuracao",a:"<p>A coluna <b>Dia Falta</b> marca 1 quando há trabalho previsto e não existem pelo menos duas marcações (entrada e saída). Pontos a conferir: se as marcações do REP já foram baixadas e se o horário vinculado ao funcionário está correto. Com horário <b>Neutro</b>, o dia só conta como trabalho previsto se houver marcação, e a falta não é descontada.</p>"},
+{id:"justificar",c:"Apuração",q:"Como justificar falta, atraso ou atestado",m:"justificativas",a:"<p>Na apuração, clicar no ícone da terceira coluna › Justificativas, escolher o tipo e informar início e fim. Para vários funcionários de uma vez, use Atribuições em massa › Justificativa. O funcionário também pode enviar a solicitação pelo app (Minhas solicitações).</p>"},
+{id:"valor-errado",c:"Apuração",q:"Quero corrigir um valor calculado sem alterar o horário",m:"sobrescrever",a:"<p>Use <b>Sobrescrever Valores Calculados</b> no ícone da terceira coluna. Lembre que o valor trocado não recalcula as outras colunas, exceto Banco Cred/Deb e Banco Saldo (que se propagam ao dia seguinte).</p>"},
+{id:"so-inconsistencias",c:"Apuração",q:"Como ver só os dias com problema",m:"inconsistencias",a:"<p>Na filtragem da apuração, marque <b>Mostrar apenas inconsistências</b>, ou use Apuração e cálculo › Inconsistências para filtrar por tipo.</p>"},
+{id:"pendencias",c:"Apuração",q:"Onde o gestor aprova alterações de ponto?",m:"aprovacoes",a:"<p>Apuração e cálculo › Pendências Aprovação. Ícone V aprova, X recusa. Pelo app, o gerente usa Solicitações Equipe.</p>"},
+{id:"12x36",c:"Horários",q:"Como cadastrar escala 12x36 ou 5x1",m:"horarios",a:"<p>Config. Horário › Horários › Adicionar, tipo <b>Cíclico</b>. No 12x36 o ciclo tem 2 dias: no primeiro o funcionário trabalha (exemplo do manual: 8:00 às 20:00) e no segundo folga.</p>"},
+{id:"mudar-dia",c:"Horários",q:"Mudar o horário de um dia sem alterar o cadastro",m:"massa",a:"<p>Cadastre um horário do tipo <b>Jornada</b> (um dia) e atribua pela Atribuições em massa › Jornada, «pintando» os dias na tabela.</p>"},
+{id:"tolerancia",c:"Horários",q:"Qual a tolerância de atraso?",m:"horarios",a:"<p>Por padrão segue o Art. 58 da CLT: 5 minutos por batida e no máximo 10 minutos por dia. Pode ser alterada na aba Tolerâncias do horário.</p>"},
+{id:"hora-extra",c:"Horários",q:"Onde configuro hora extra e banco de horas",m:"horarios",a:"<p>Na aba <b>Horas Extras</b> do horário. Modo simples (uma política por tipo de dia) ou avançado (várias políticas por prioridade). Ative <b>Utiliza banco de horas</b> na parte inferior da aba para enviar extras ao banco, parcial ou totalmente.</p>"},
+{id:"feriado",c:"Horários",q:"O feriado não aparece para alguns funcionários",m:"cadastros",a:"<p>No cadastro do feriado, se <b>Todos os funcionários</b> estiver desmarcado, o feriado vale só para as empresas, departamentos ou horários escolhidos. Confira esses filtros.</p>"},
+{id:"relatorio-apuracao",c:"Relatórios",q:"Como gerar o cartão de ponto de um funcionário",m:"relatorios",a:"<p>Relatórios › Cartão de ponto: filtrar funcionários e período, escolher formato (PDF, CSV ou HTML) e colunas ou visual salvo. Também dá para gerar pelo ícone de impressora na tela de apuração.</p>"},
+{id:"fiscalizacao",c:"Relatórios",q:"Onde ficam AFD, AFDT, ACJEF e AEJ",m:"relatorios",a:"<p>No item <b>Fiscalização</b>. Portaria 1510: AFDT, ACJEF e Espelho de ponto. Portaria 671: AFD, AEJ e Espelho de ponto.</p>"},
+{id:"folha",c:"Relatórios",q:"Como gerar o arquivo para a folha de pagamento",m:"acesso",a:"<p>O RHiD gera o arquivo de eventos para importar na folha e traz os layouts dos principais sistemas, com layout e eventos customizáveis. O manual não detalha o caminho do menu; confira na tela do cliente.</p>"},
+{id:"5x2-quando",c:"Legislação",q:"A escala 5x2 já está valendo? Quando começa?",m:"escala-5x2",a:"<p>A Emenda Constitucional 141/2026 foi promulgada em 16/10/2026. O Decreto 13.173, de 19/11/2026, fixa o início da jornada de 42 horas em 16/12/2026 e a de 40 horas em dezembro de 2027. Algumas fontes citam 15/12; confirme no Diário Oficial.</p>"},
+{id:"5x2-salario",c:"Legislação",q:"A escala 5x2 reduz o salário?",m:"escala-5x2",a:"<p>Não. A emenda e o decreto preveem que não haja redução salarial, para contratos atuais e novos. O decreto também fixa divisores de salário-hora (210 para 42 horas e 200 para 40 horas), que afetam hora extra e adicional noturno.</p>"},
+{id:"5x2-transicao",c:"Legislação",q:"Quantas horas por dia na fase de transição?",m:"escala-5x2",a:"<p>Na transição, as horas excedentes às oito diárias são distribuídas ao longo da semana. No exemplo da Agência Brasil, dividindo igualmente, a jornada fica em 8h24 nos cinco dias. É um exemplo; confirme a distribuição adotada pela empresa.</p>"},
+{id:"5x2-12x36",c:"Legislação",q:"E quem trabalha em 12x36 ou em turnos de revezamento?",m:"escala-5x2",a:"<ul><li><b>12x36:</b> a compensação ou o pagamento de horas extras ocorre quando a média mensal passa do limite semanal, conforme a negociação coletiva.</li><li><b>Turnos ininterruptos de revezamento:</b> seis horas diárias, salvo convenção ou acordo coletivo. Nesse caso a média semanal mensal não pode passar do novo limite.</li></ul>"},
+{id:"5x2-excecoes",c:"Legislação",q:"Alguém fica de fora da 5x2?",m:"escala-5x2",a:"<p>Servidores públicos da administração direta e indireta ficam fora do decreto. Convenções ou acordos coletivos podem, em caráter excepcional, adotar outras escalas, como a 6x1, com média de duas folgas por semana. Regimes especiais ainda dependem de ato do Ministério do Trabalho.</p>"},
+{id:"5x2-rhid",c:"Legislação",q:"O que revisar no RHiD por causa da 5x2?",m:"horarios",a:"<p>O manual do RHiD não traz instruções específicas para a 5x2. As áreas relacionadas são o cadastro de horários (semanal ou cíclico, tolerâncias, DSR e horas extras) e Atribuições em massa › Horário, que permite escolher o dia de início do novo horário. Antes de alterar vários funcionários de uma vez, confirme o procedimento com o suporte.</p>"}
+];
+
+const COLS=[
+["Compensação Diária, Almoço Livre, Folga, Neutro","Mostram caixa de seleção que altera a opção só naquele dia.","Controle do dia"],
+["Marcações Excluídas","Marcações do dia que foram excluídas. O mouse sobre ela mostra o motivo.","Marcações"],
+["Previsto","Marcações previstas para o funcionário no dia.","Previsto"],
+["Horas Previstas","Total de horas de trabalho previsto no dia (ex.: 08h00 às 12h00 e 13h00 às 17h00 = 08h00).","Previsto"],
+["Total Trabalhado","Horas efetivamente trabalhadas, sem tolerâncias, fator noturno ou extras.","Horas"],
+["Total Normais","Horas trabalhadas dentro do período previsto. Atraso de 10 min na entrada e saída 30 min depois: 07h50 normais, 08h20 trabalhado.","Horas"],
+["Diurnas Normais","Como Total Normais, só no período diurno (padrão 5h às 22h, configurável no horário).","Horas"],
+["Noturnas Normais","Como Diurnas Normais, mas no período noturno (padrão 22h às 5h).","Horas"],
+["Intervalo","Tempo entre uma saída e a próxima entrada, normalmente a refeição (08-12 e 13-17 = 01h00).","Horas"],
+["Dia Útil","Mostra 1 nos dias com horário de trabalho previsto.","Dias"],
+["Total Noturno","Horas trabalhadas no período noturno (padrão 22h às 5h).","Horas"],
+["Dia Falta","Mostra 1 quando há trabalho previsto e não existem ao menos duas marcações (entrada e saída).","Dias"],
+["Dias Trabalhados","Oposto de Dia Falta: 1 quando existem ao menos duas marcações.","Dias"],
+["Atraso Entrada","Atraso em relação à entrada prevista (prevista 08h00, entrou 08h30: 30 min).","Atrasos e faltas"],
+["Saída Antecipada","Quanto o funcionário saiu mais cedo no expediente.","Atrasos e faltas"],
+["Atraso Intervalo","Atraso na volta do intervalo (previsto 13h00, voltou 13h30: 30 min).","Atrasos e faltas"],
+["Horas Falta","Horas faltadas, se o dia é considerado falta.","Atrasos e faltas"],
+["Horas Atraso","Horas de atraso do dia. Horas que deixou de fazer entram no cálculo.","Atrasos e faltas"],
+["Horas Atraso Diurno/Noturno","Atraso/dívida do dia separado por período: diurno entre 5h e 22h, noturno o oposto.","Atrasos e faltas"],
+["Falta e Atraso","Soma de falta e atraso do dia, mesmo que o dia não seja falta.","Atrasos e faltas"],
+["Abono","Horas de abono adicionadas por justificativa.","Justificativas"],
+["Ajuste","Horas de ajuste de horas extra adicionadas por justificativa.","Justificativas"],
+["Extra por Percentual","Colunas criadas conforme a regra do horário, separadas em diurno e noturno e sem multiplicar pela porcentagem. Opções: Multiplica Extra e Agrupa Diurno e Noturno.","Extras"],
+["Extra Diurna","Extras no período diurno (5h às 22h).","Extras"],
+["Extra Noturna","Extras no período noturno (22h às 5h).","Extras"],
+["Extra Total","Total de extras do dia, sem separar períodos ou porcentagens.","Extras"],
+["Interjornada","Com o cálculo de horas extras interjornada habilitado no horário, mostra as horas trabalhadas no período de interjornada previsto em lei (descanso de 11 horas). Essas horas viram hora extra interjornada.","Extras"],
+["Extra Intervalo","Extras feitas no período previsto como intervalo.","Extras"],
+["Entrada Antecipada","Extras feitas antes do horário previsto.","Extras"],
+["Pulou Almoço","Mostra 1 quando há entrada e saída mas não há marcações da refeição. Exige a opção habilitada no horário.","Controle do dia"],
+["DSR Cons.","Horas de DSR nos dias em que o DSR é considerado (funcionário não perdeu o DSR).","DSR"],
+["Desconta DSR","Mostra 1 nos dias em que o DSR será descontado.","DSR"],
+["DSR Deb.","Horas de DSR perdidas nos dias em que o DSR é descontado.","DSR"],
+["Banco Cred/Deb","Banco de horas que entra como crédito ou débito no dia.","Banco de horas"],
+["Banco Ajuste","Ajuste de banco de horas adicionado por justificativa.","Banco de horas"],
+["Banco Total","Banco Cred/Deb + Banco Ajuste.","Banco de horas"],
+["Banco Positivo","Só o banco positivo do dia.","Banco de horas"],
+["Banco Negativo","Só o banco negativo do dia.","Banco de horas"],
+["Banco Saldo","Saldo acumulado do banco até aquele dia.","Banco de horas"],
+["Colunas Mix","Quatro colunas personalizáveis. Em Apuração e Cálculo › Configurações altera-se o título e o cálculo (expressão de lógica).","Personalizadas"]
+];
+
+const GLOS=[
+["REP","Equipamento de registro de ponto (o relógio). Pode ser homologado pela Portaria 1510 ou ser um coletor REP-P aderente à Portaria 671, como iDFace, iDFlex e iDClass."],
+["AFD","Arquivo de marcações do REP. É baixado em Equipamentos › Baixar AFD ou importado (Importação de AFD). Também é um relatório da Portaria 671, em Fiscalização."],
+["AFDT","Relatório da Portaria 1510, em Fiscalização › Arquivo AFDT. Pede empresa, funcionário e período."],
+["ACJEF","Relatório da Portaria 1510, em Fiscalização › Arquivo ACJEF. Pede empresa, funcionário e período."],
+["AEJ","Relatório da Portaria 671, em Fiscalização › Arquivo AEJ. Empresa e período são obrigatórios; departamento, centro de custo e funcionário são filtros opcionais."],
+["iDCloud","Comunicação do REP que sincroniza os dados automaticamente, sem intervenção do usuário."],
+["iDBio","Leitor de digital usado para cadastrar a biometria do funcionário no sistema."],
+["CTPS","Carteira de Trabalho e Previdência Social, campo do cadastro do funcionário."],
+["CID","Código Internacional da Doença, pode ser pedido em certas justificativas."],
+["DSR","Descanso Semanal Remunerado. Configurado na aba DSR do horário (dia da semana e máximo de faltas na semana)."],
+["Banco de horas","Acumula extras (parcial ou integral) e, conforme configuração, atrasos e faltas. Ativado na aba Horas Extras do horário."],
+["Interjornada","Período de descanso previsto em lei (11 horas) entre jornadas. O cálculo de hora extra interjornada é habilitado nas opções do horário."],
+["Horário Neutro","Dia só conta como trabalho previsto se houver marcação. Falta não é descontada."],
+["Compensado","Flexibiliza entrada e saída. Desmarcado, entrar cedo gera extra e sair cedo gera falta."],
+["Almoço livre","Permite sair para o almoço a qualquer hora no turno."],
+["Jornada","Horário de um dia específico que substitui o horário cadastrado, sem alterá-lo."],
+["Horário cíclico","Repete a cada X dias, como 12x36 e 5x1."],
+["Fluxo de aprovação","Regra que exige aprovação de um ou mais superiores para alterações e marcações mobile."],
+["Modo quiosque","Vários funcionários marcam ponto no mesmo celular ou tablet com PIN ou QR Code."],
+["Cerca geográfica","Local de trabalho com ponto central e raio em metros. Marcação fora dele gera alerta."],
+["Espelho de ponto","Relatório de apuração do funcionário. Existe também no padrão das Portarias 1510 e 671."],
+["Turnover","Taxa de movimentação (geral) ou de desligamentos (total, passivos ou ativos) no período."]
+];
+
+const TRACKS=[
+{id:"implantacao",t:"Administrador: configurar o sistema",d:"Ordem sugerida para deixar o sistema pronto para apurar o ponto.",
+ st:[["Acessar e conhecer o menu","acesso","Login, requisitos e níveis de acesso."],
+     ["Cadastrar empresa e responsável legal","cadastros","Os dados vão para o REP."],
+     ["Cadastrar departamentos, cargos e centros de custo","cadastros","Departamento pode ter fluxo de aprovação."],
+     ["Cadastrar feriados","cadastros","Marcar «repete anualmente» e definir a quem se aplica."],
+     ["Cadastrar o REP e escolher a comunicação","rep","Direta, iDCloud ou arquivo."],
+     ["Cadastrar horários e parâmetros","horarios","Tolerâncias, extras, DSR, noturno e banco de horas."],
+     ["Cadastrar funcionários (ou importar)","funcionarios","CSV ou importação do iDClass."],
+     ["Atribuir horários em massa","massa","Filtrar por empresa ou departamento."],
+     ["Criar perfis de operador","acesso","O administrador define o que cada perfil acessa."],
+     ["Cadastrar inconsistências e justificativas","inconsistencias","Tipos, tolerância e prioridade."]]},
+{id:"rotina",t:"Gestor ou operador: rotina de apuração",d:"O que fazer a cada fechamento de período.",
+ st:[["Baixar ou importar as marcações do REP","rep","Equipamentos › Baixar AFD, ou importar AFD."],
+     ["Filtrar e conferir a apuração","apuracao","Empresa, departamento, funcionário e período."],
+     ["Tratar as inconsistências","inconsistencias","Use Mostrar apenas inconsistências."],
+     ["Inserir marcações esquecidas","apuracao","Clique na célula, digite o horário e informe o motivo."],
+     ["Lançar justificativas e abonos","justificativas","Individual ou em massa."],
+     ["Aprovar pendências","aprovacoes","Apuração e cálculo › Pendências Aprovação."],
+     ["Corrigir valores pontuais, se necessário","sobrescrever","Lembrar da regra de propagação do banco."],
+     ["Gerar relatórios e o arquivo da folha","relatorios","Cartão de ponto, extrato, horas extra."]]},
+{id:"funcionario",t:"Funcionário: primeiros passos",d:"Do primeiro acesso à marcação do ponto e às solicitações.",
+ st:[["Instalar o app e fazer login","ponto-app","Mesmo e-mail e senha do cadastro."],
+     ["Ativar a localização do aparelho","ponto-app","Sem ela a marcação não abre."],
+     ["Registrar ponto (com foto, se exigida)","ponto-app","Conferir a localização antes de confirmar."],
+     ["Usar o modo quiosque, se a empresa adotar","quiosque","PIN ou QR Code."],
+     ["Enviar uma solicitação (atestado)","aprovacoes","Minhas solicitações › Nova Solicitação."],
+     ["Acompanhar o status das solicitações","aprovacoes","Verde, amarelo e vermelho."],
+     ["Conferir a própria apuração","apuracao","Se o perfil permitir, justificar e inserir pontos."]]}
+];
+
+/* ---------- Perfis, tarefas e palavras-chave de busca ---------- */
+const ROLES=[
+ ["f","Funcionário","Marco meu ponto e acompanho minhas solicitações","funcionario"],
+ ["g","Gestor ou operador","Confiro, corrijo e aprovo o ponto da equipe","rotina"],
+ ["a","Administrador","Cadastro pessoas e configuro horários e regras","implantacao"]];
+const RSHORT={f:"Funcionário",g:"Gestor",a:"Administrador"};
+const TR_ROLE={funcionario:"f",rotina:"g",implantacao:"a"};
+const MR={acesso:"fga",funcionarios:"a",cadastros:"a",rep:"a",massa:"ga",horarios:"a",apuracao:"fg",inconsistencias:"ga",justificativas:"fg",sobrescrever:"g","ponto-app":"fg",quiosque:"fa",aprovacoes:"fg","marcacoes-mobile":"ga",relatorios:"ga","escala-5x2":"fga"};
+const FX={
+ "login":{q:"Como entro no sistema?",k:"acessar senha login endereço site entrar primeiro acesso",r:"fga"},
+ "app-requisitos":{q:"O aplicativo não instala ou não funciona no meu celular",k:"android iphone ios instalar versão celular app",r:"fga"},
+ "sem-opcao-ponto":{q:"Não aparece a opção de marcar ponto no app ou no site",k:"bater ponto botão registrar liberar permissão não aparece",r:"fa"},
+ "localizacao":{q:"O app não abre a tela de registrar ponto",k:"gps localização bater ponto travado não abre",r:"fg"},
+ "fora-cerca":{q:"Apareceu alerta de que marquei o ponto fora do local de trabalho",k:"cerca geográfica raio gps mapa fora do local",r:"fg"},
+ "facial":{q:"Apareceu divergência no reconhecimento facial. O ponto vale?",k:"foto rosto selfie câmera",r:"fg"},
+ "lembrete":{q:"O lembrete de marcação não considera feriado nem jornada especial",k:"notificação aviso alarme lembrar",r:"f"},
+ "rep-nao-chega":{q:"As marcações do relógio não aparecem no sistema",k:"relógio rep afd baixar sincronizar idcloud batidas sumiram",r:"ga"},
+ "horario-rep":{q:"O horário do relógio está diferente do sistema",k:"hora errada relógio rep sincronizar",r:"a"},
+ "importar-func":{q:"Como cadastrar vários funcionários de uma vez",k:"importar csv planilha lote em massa",r:"a"},
+ "esqueceu-ponto":{q:"Esqueci de bater o ponto. Como corrijo?",k:"esqueci esquecimento marcação faltando inserir ponto manual batida",r:"fg"},
+ "falta-indevida":{q:"Apareceu falta, mas eu trabalhei",k:"dia falta marcação faltando falta indevida",r:"fg"},
+ "justificar":{q:"Como justifico falta, atraso ou atestado?",k:"abono atestado médico justificativa solicitação",r:"fg"},
+ "valor-errado":{q:"Quero corrigir um valor calculado sem alterar o horário",k:"sobrescrever ajuste manual valor errado",r:"g"},
+ "so-inconsistencias":{q:"Como vejo só os dias com problema?",k:"inconsistência atraso falta filtro divergência",r:"g"},
+ "pendencias":{q:"Onde aprovo alterações de ponto da equipe?",k:"aprovar pendência solicitação recusar gerente",r:"g"},
+ "12x36":{q:"Como cadastro a escala 12x36 ou 5x1?",k:"escala cíclico turno",r:"a"},
+ "mudar-dia":{q:"Como mudar o horário de um dia sem alterar o cadastro?",k:"jornada troca de turno dia específico",r:"ga"},
+ "tolerancia":{q:"Qual é a tolerância de atraso?",k:"5 minutos clt 10 minutos atraso",r:"fga"},
+ "hora-extra":{q:"Onde configuro hora extra e banco de horas?",k:"extras extra banco horas crédito débito",r:"a"},
+ "feriado":{q:"O feriado não aparece para alguns funcionários",k:"feriado calendário folga",r:"a"},
+ "relatorio-apuracao":{q:"Como gero o cartão de ponto?",k:"espelho extrato imprimir pdf comprovante folha de ponto",r:"fga"},
+ "fiscalizacao":{q:"Onde ficam os arquivos AFD, AFDT, ACJEF e AEJ?",k:"fiscalização portaria 1510 671 auditoria arquivo",r:"ga"},
+ "folha":{q:"Como gero o arquivo para a folha de pagamento?",k:"folha eventos holerite exportar",r:"ga"},
+ "5x2-quando":{k:"6x1 jornada 42 horas folga fim da escala",r:"fga"},
+ "5x2-salario":{k:"6x1 jornada 42 horas folga fim da escala divisor",r:"fga"},
+ "5x2-transicao":{k:"6x1 jornada 42 horas folga fim da escala",r:"fga"},
+ "5x2-12x36":{k:"6x1 jornada 42 horas folga fim da escala revezamento",r:"fga"},
+ "5x2-excecoes":{k:"6x1 jornada 42 horas folga fim da escala",r:"fga"},
+ "5x2-rhid":{k:"6x1 jornada 42 horas folga fim da escala configurar",r:"ga"}
+};
+FAQ.forEach(f=>{const x=FX[f.id]||{};if(x.q)f.q=x.q;f.k=x.k||"";f.r=x.r||"fga"});
+MODS.forEach(m=>{m.r=MR[m.id]||"fga"});
+
+const TASKS=[
+{id:"marcar-celular",g:"Marcar o ponto",r:"fg",t:"Marcar o ponto pelo celular",m:"ponto-app",k:"bater ponto registrar app celular aplicativo localização foto",
+ s:["Abra o aplicativo RHiD e entre com o e-mail e a senha do seu cadastro.","Na tela inicial, toque em Registrar ponto.","Deixe a localização do aparelho ativada. O app mostra onde você está: confira e confirme.","Se a empresa exige foto, a câmera abre. Tire a foto e confirme.","O ponto é registrado depois da confirmação."],
+ n:"Se a tela de registro não abre, confira se a localização do aparelho está ativada. Sem ela, as próximas telas não aparecem.",rel:["localizacao","sem-opcao-ponto"]},
+{id:"marcar-web",g:"Marcar o ponto",r:"fg",t:"Marcar o ponto pelo computador",m:"ponto-app",k:"bater ponto registrar computador site navegador",
+ s:["Entre no RHiD com seu login e senha.","Abra Ponto › Registrar ponto.","A tela mostra sua localização, latitude e longitude. Confira.","Se a foto for obrigatória, a câmera aparece. Tire a foto e confirme."],
+ n:"Só funciona se a marcação pelo site estiver permitida no seu cadastro.",rel:["sem-opcao-ponto"]},
+{id:"quiosque",g:"Marcar o ponto",r:"fa",t:"Marcar o ponto no modo quiosque",m:"quiosque",k:"quiosque pin qr code tablet compartilhado",
+ s:["No aplicativo, faça login, abra o menu lateral e toque em Modo Quiosque.","Confirme.","Cada pessoa se identifica por PIN, QR Code ou os dois, conforme o cadastro, e toca em Registrar ponto.","Mantenha a localização do aparelho ativada."],rel:["localizacao"]},
+{id:"solicitacao",g:"Corrigir e justificar",r:"f",t:"Enviar um atestado ou solicitação pelo app",m:"aprovacoes",k:"atestado médico solicitação app status aprovada recusada enviar documento",
+ s:["No aplicativo, abra o menu e toque em Minhas solicitações.","Toque em Nova Solicitação e escolha o tipo (por exemplo, atestado médico).","Preencha os dados e, se quiser, anexe texto e imagem.","Acompanhe o status: V verde é aprovada, ! amarelo está em análise e X vermelho foi recusada. Dá para pesquisar por data."]},
+{id:"esqueci",g:"Corrigir e justificar",r:"fg",t:"Corrigir um ponto esquecido",m:"apuracao",k:"esqueci esquecimento bater ponto marcação faltando inserir ponto manual batida corrigir",
+ s:["Abra Apuração e cálculo › Apuração de ponto e filtre o funcionário e o período.","Clique na célula do tipo de marcação (por exemplo, Saída 2) e digite o horário.","Pressione Enter e informe o motivo."],
+ n:"O ponto inserido aparece com (i). Se a empresa usa fluxo de aprovação para alterações de ponto, a alteração depende de aprovação. O funcionário só insere pontos se isso estiver permitido no cadastro dele.",rel:["esqueceu-ponto","falta-indevida"]},
+{id:"justificar",g:"Corrigir e justificar",r:"fg",t:"Justificar falta, atraso ou atestado",m:"justificativas",k:"justificativa abono falta atraso atestado cid",
+ s:["Na Apuração de ponto, clique no ícone da terceira coluna (lápis cinza ou ícone de inconsistência) e em Justificativas.","Informe o tipo, a justificativa, o início e o fim.","Se o tipo exigir, preencha o texto da justificativa e o CID.","Para vários funcionários de uma vez, use Atribuições em massa › Justificativa."],rel:["justificar"]},
+{id:"corrigir-valor",g:"Corrigir e justificar",r:"g",t:"Corrigir um valor calculado",m:"sobrescrever",k:"sobrescrever valor calculado ajuste manual",
+ s:["Na Apuração de ponto, clique no ícone da terceira coluna e em Sobrescrever Valores Calculados.","Escolha a coluna e informe o novo valor.","A substituição fica marcada na apuração e no relatório."],
+ n:"O valor trocado não recalcula as outras colunas. As exceções são Banco Cred/Deb e Banco Saldo.",rel:["valor-errado"]},
+{id:"ver-problemas",g:"Corrigir e justificar",r:"g",t:"Ver só os dias com problema",m:"inconsistencias",k:"inconsistência atraso falta filtro divergência",
+ s:["Na Apuração de ponto, ao filtrar, marque Mostrar apenas inconsistências.","Ou abra Apuração e cálculo › Inconsistências e filtre por funcionário, empresa, departamento e tipo.","Passe o mouse sobre o ícone da terceira coluna para ver o nome da inconsistência."],rel:["so-inconsistencias"]},
+{id:"aprovar",g:"Aprovar e acompanhar",r:"g",t:"Aprovar ou recusar uma solicitação",m:"aprovacoes",k:"aprovar recusar pendência solicitação gerente validar",
+ s:["Pelo sistema: abra Apuração e cálculo › Pendências Aprovação. Use o ícone V para aprovar e o X para recusar.","Pelo aplicativo: no menu, abra Solicitações Equipe e escolha o funcionário.","Abra a solicitação, toque em Validar e decida se a justificativa é válida (aprova) ou não (recusa)."],rel:["pendencias"]},
+{id:"onde-marcou",g:"Aprovar e acompanhar",r:"ga",t:"Ver onde o funcionário marcou pelo celular",m:"marcacoes-mobile",k:"mapa localização foto marcação mobile cerca facial",
+ s:["Abra Relatórios › Marcações Mobile e escolha datas, empresas e funcionários.","O relatório mostra a foto da marcação (ou um avatar padrão, se não houver foto).","O ícone de mapa abaixo do horário mostra onde o funcionário estava e os locais de trabalho cadastrados.","Marcações fora da cerca aparecem com alerta, e as divergências do reconhecimento facial também aparecem aqui."],rel:["fora-cerca","facial"]},
+{id:"cartao",g:"Relatórios e arquivos",r:"fga",t:"Gerar o cartão de ponto",m:"relatorios",k:"cartão espelho extrato imprimir pdf folha de ponto",
+ s:["Abra Relatórios › Cartão de ponto.","Filtre os funcionários e o período.","Escolha o formato (PDF, CSV ou HTML) e as colunas ou um visual salvo.","Também dá para gerar pelo ícone de impressora na tela de Apuração de ponto."],rel:["relatorio-apuracao"]},
+{id:"fiscalizacao",g:"Relatórios e arquivos",r:"ga",t:"Gerar os arquivos de fiscalização (AFD, AFDT, ACJEF, AEJ)",m:"relatorios",k:"afd afdt acjef aej portaria 1510 671 arquivo auditoria",
+ s:["Abra o item Fiscalização.","Portaria 1510: Arquivo AFDT, Arquivo ACJEF ou Espelho de ponto. Portaria 671: Arquivo AFD, Arquivo AEJ ou Espelho de ponto.","Informe a empresa, o funcionário (quando pedido) e o período.","Clique em Gerar Arquivo (ou em Visualizar, no espelho)."],
+ n:"No AEJ, empresa e período são obrigatórios. Departamento, centro de custo e funcionário são filtros opcionais.",rel:["fiscalizacao"]},
+{id:"cadastrar-func",g:"Cadastros e configuração",r:"a",t:"Cadastrar um funcionário",m:"funcionarios",k:"novo funcionário cadastro adicionar senha e-mail biometria",
+ s:["Abra Cadastros › Funcionários e clique em Adicionar.","Preencha as abas: Informações gerais, Dados pessoais (opcional), Identificação Web, Acesso no REP, Biometria e Mobile.","Em Identificação Web e Mobile, defina o e-mail, a senha e se o funcionário pode marcar ponto pelo site ou pelo celular.","Clique em Salvar."],
+ n:"O funcionário usa o mesmo e-mail e a mesma senha no site e no aplicativo.",rel:["sem-opcao-ponto"]},
+{id:"importar-csv",g:"Cadastros e configuração",r:"a",t:"Cadastrar vários funcionários de uma vez",m:"funcionarios",k:"importar planilha csv lote vários funcionários",
+ s:["Em Cadastros › Funcionários, clique nos três pontos ao lado de Adicionar e em Importar CSV.","Baixe o arquivo de exemplo e preencha no mesmo formato.","Envie o arquivo preenchido.","Outra opção, com o REP iDClass: Equipamentos › Importar usuários, escolha o REP e importe."],rel:["importar-func"]},
+{id:"cadastrar-horario",g:"Cadastros e configuração",r:"a",t:"Cadastrar um horário de trabalho",m:"horarios",k:"horário escala semanal cíclico jornada tolerância dsr hora extra 12x36 5x1",
+ s:["Abra Config. Horário › Horários e clique em Adicionar.","Escolha o tipo: semanal (por dia da semana), cíclico (repete a cada X dias, como 12x36) ou jornada (um dia específico).","Ajuste as abas conforme a regra da empresa: Básicos, Tolerâncias, DSR, Horas Extras, Noturno e Avançado.","Passe o mouse sobre um parâmetro para ver a descrição."],
+ n:"Um erro no cadastro do horário se repete na apuração de todos os funcionários vinculados a ele.",rel:["12x36","tolerancia","hora-extra"]},
+{id:"atribuir-horario",g:"Cadastros e configuração",r:"a",t:"Atribuir um horário a vários funcionários",m:"massa",k:"atribuição em massa trocar horário vários funcionários jornada",
+ s:["Abra Config. Horários › Atribuições em massa, escolha Horário e clique em Próximo.","Defina os filtros: empresas, departamentos, horários, funcionários.","Escolha o horário semanal ou cíclico e o dia de início.","Clique em Salvar atribuição."],
+ n:"Para mudar o horário de um funcionário só em um dia, use o tipo Jornada.",rel:["mudar-dia"]},
+{id:"feriado",g:"Cadastros e configuração",r:"a",t:"Cadastrar um feriado",m:"cadastros",k:"feriado data calendário",
+ s:["Abra Cadastros › Feriados e clique em Adicionar.","Informe o nome e a data. Se o feriado se repete todo ano, pode usar qualquer ano na data.","Por padrão vale para todos. Desmarque Todos os funcionários para limitar a certas empresas, departamentos ou horários.","Salve. O feriado é aplicado na apuração dos funcionários afetados."],rel:["feriado"]},
+{id:"cadastrar-rep",g:"Cadastros e configuração",r:"a",t:"Cadastrar o relógio (REP) no sistema",m:"rep",k:"relógio rep equipamento ip porta idcloud sincronizar horário",
+ s:["Abra Equipamentos › Equipamentos e clique em Adicionar.","Informe nome, modelo, IP e porta gravados no aparelho, usuário e senha de comunicação, número de série e empresa.","Em Vínculos, escolha enviar todos os dados ou filtrar por empresa, departamento ou funcionário.","Na aba Horário, use Escrever horário para sincronizar o relógio com o servidor."],
+ n:"A comunicação direta usa o IP e a porta. No iDCloud e na comunicação por arquivo, eles são ignorados.",rel:["rep-nao-chega","horario-rep"]},
+{id:"baixar-marcacoes",g:"Cadastros e configuração",r:"ga",t:"Trazer as marcações do relógio para o sistema",m:"rep",k:"relógio afd baixar marcações importar pen drive idcloud",
+ s:["Comunicação direta: abra Equipamentos › Baixar AFD, selecione o aparelho e clique em Baixar AFD.","iDCloud: a sincronização é automática. Confira se a opção está ativa no aparelho e se ele está na rede.","Por arquivo: exporte do REP por pen-drive e use a Importação de AFD no sistema."],rel:["rep-nao-chega"]},
+{id:"local-trabalho",g:"Cadastros e configuração",r:"a",t:"Criar um local de trabalho (cerca geográfica)",m:"quiosque",k:"cerca geográfica raio mapa local",
+ s:["Abra Cadastros › Locais de Trabalho e clique em Adicionar.","Informe o nome, marque o ponto central no mapa e defina o raio em metros.","Marcações pelo app fora da cerca geram alerta para o funcionário e aparecem no relatório de marcações mobile."],rel:["fora-cerca"]},
+{id:"fluxo",g:"Cadastros e configuração",r:"a",t:"Criar um fluxo de aprovação",m:"aprovacoes",k:"fluxo aprovação etapas aprovador",
+ s:["Abra Cadastros › Fluxos de aprovação e clique em Adicionar.","Defina o nome e o modo: aprovação de todos na etapa ou de apenas um.","Defina quem está sujeito (empresas, departamentos, funcionários, operadores) e as etapas com seus aprovadores."]}
+];
+const POPT={"":["marcar-celular","esqueci","justificar","aprovar","cartao","cadastrar-func","cadastrar-horario","baixar-marcacoes"]};
+const POPF={"":["esqueceu-ponto","sem-opcao-ponto","rep-nao-chega","falta-indevida","justificar","5x2-quando"],f:["sem-opcao-ponto","localizacao","esqueceu-ponto","falta-indevida","justificar","5x2-quando"],g:["esqueceu-ponto","falta-indevida","pendencias","rep-nao-chega","justificar","5x2-quando"],a:["rep-nao-chega","sem-opcao-ponto","importar-func","12x36","feriado","5x2-quando"]};
+
+/* ---------- Utilidades ---------- */
+const $=s=>document.querySelector(s);
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const strip=h=>h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
+const STOP=new Set("de da do das dos o a os as um uma uns umas no na nos nas em para pra por que eu meu minha meus minhas como e ou com se ao aos".split(" "));
+const stem=w=>w.length>=6?w.slice(0,w.length-2):w;
+const terms=q=>norm(q).split(/[^a-z0-9]+/).filter(w=>w&&!STOP.has(w)).map(stem);
+function hl(text,q){
+  const t=terms(q); if(!t.length) return esc(text);
+  const n=norm(text), re=new RegExp("(?:"+t.map(reEsc).join("|")+")[a-z0-9]*","g"); let out="",last=0,m;
+  while((m=re.exec(n))){ if(m[0]==="") {re.lastIndex++;continue}
+    out+=esc(text.slice(last,m.index))+"<mark>"+esc(text.slice(m.index,m.index+m[0].length))+"</mark>"; last=m.index+m[0].length }
+  return out+esc(text.slice(last));
+}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function copyText(txt,btn,label){
+  const ok=()=>{btn.textContent="Copiado";setTimeout(()=>btn.textContent=label,1500)};
+  const fb=()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="position:fixed;opacity:0;top:0;left:0";document.body.appendChild(ta);ta.select();let d=false;try{d=document.execCommand("copy")}catch(e){}ta.remove();if(d)ok();else{btn.textContent="Não foi possível copiar";setTimeout(()=>btn.textContent=label,2000)}};
+  try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(e){fb()}
+}
+
+/* ---------- Perfil escolhido ---------- */
+let role=store.get("rhid-role","");
+if(!["f","g","a"].includes(role)) role="";
+const setRole=r=>{role=r;store.set("rhid-role",r)};
+const roleOk=rs=>!role||rs.includes(role);
+const roleName=r=>(ROLES.find(x=>x[0]===r)||[0,"Todos"])[1];
+const rtags=rs=>rs.length>=3?'<span class="tag">Todos os perfis</span>':rs.split("").map(c=>`<span class="tag">${RSHORT[c]}</span>`).join(" ");
+const roleChips=()=>`<div class="chips"><span class="src" style="align-self:center">Para quem?</span>${[["","Todos"],...ROLES.map(r=>[r[0],r[1]])].map(([k,l])=>`<button class="chip" type="button" data-role="${k}" aria-pressed="${role===k}">${l}</button>`).join("")}</div>`;
+
+/* ---------- Organização dos guias ---------- */
+const GROUPS=[
+ ["Novidade legal",["escala-5x2"]],
+ ["Primeiros passos no sistema",["acesso"]],
+ ["Cadastros",["funcionarios","cadastros"]],
+ ["Equipamento (REP)",["rep"]],
+ ["Horários e regras",["horarios","massa"]],
+ ["Apuração de ponto",["apuracao","inconsistencias","justificativas","sobrescrever"]],
+ ["App e marcação",["ponto-app","quiosque","aprovacoes","marcacoes-mobile"]],
+ ["Relatórios",["relatorios"]]
+];
+const NAMES={"escala-5x2":"Escala 5x2 (fim da 6x1)",acesso:"Acesso e níveis",funcionarios:"Funcionários",cadastros:"Empresas, departamentos e feriados",rep:"REP e comunicação",massa:"Atribuições em massa",horarios:"Horários e regras de cálculo",apuracao:"Apuração e ponto diário",inconsistencias:"Inconsistências",justificativas:"Justificativas","sobrescrever":"Sobrescrever valores","ponto-app":"App e ponto mobile",quiosque:"Quiosque e locais de trabalho",aprovacoes:"Aprovações e solicitações","marcacoes-mobile":"Marcações mobile e facial",relatorios:"Relatórios"};
+const ORDER=GROUPS.flatMap(g=>g[1]);
+const modById=id=>MODS.find(m=>m.id===id);
+const groupOf=id=>(GROUPS.find(g=>g[1].includes(id))||[""])[0];
+
+/* ---------- Índice de busca ---------- */
+const modBody=m=>[m.s,m.path,m.tip||"",...m.b.flatMap(([h,l])=>[h,...l])].join(" ");
+const TYPES=["Como fazer","Problema","Guia","Coluna","Glossário","Primeiros passos"];
+const INDEX=[
+  ...TASKS.map(t=>({type:"Como fazer",title:t.t,body:t.s.join(" ")+" "+(t.n||"")+" "+t.g+" "+t.k,href:"#fazer-"+t.id,bonus:2})),
+  ...FAQ.map(f=>({type:"Problema",title:f.q,body:strip(f.a)+" "+f.c+" "+f.k,href:"#suporte-"+f.id,bonus:1})),
+  ...MODS.map(m=>({type:"Guia",title:m.t,body:modBody(m),href:"#modulos-"+m.id})),
+  ...COLS.map(c=>({type:"Coluna",title:c[0],body:c[1]+" "+c[2],href:"#referencia-colunas"})),
+  ...GLOS.map(g=>({type:"Glossário",title:g[0],body:g[1],href:"#referencia-glossario"})),
+  ...TRACKS.map(t=>({type:"Primeiros passos",title:t.t,body:t.d+" "+t.st.map(s=>s[0]+" "+s[2]).join(" "),href:"#trilhas-"+t.id}))
+].map(i=>({...i,nt:norm(i.title),nb:norm(i.body)}));
+
+function search(q){
+  const t=terms(q); if(!t.length) return {list:[],partial:false};
+  const rows=INDEX.map(i=>{let m=0,sc=0;for(const w of t){const inT=i.nt.includes(w),inB=i.nb.includes(w);if(inT||inB){m++;sc+=inT?(i.nt.startsWith(w)?6:4):1}}return {i,m,sc:sc+(i.bonus||0)}}).filter(r=>r.m>0);
+  const full=rows.filter(r=>r.m===t.length), use=full.length?full:rows;
+  return {list:use.sort((a,b)=>b.m-a.m||b.sc-a.sc).map(r=>r.i),partial:!full.length};
+}
+function snippet(body,q){
+  const t=terms(q), n=norm(body); let p=-1;
+  for(const w of t){const k=n.indexOf(w); if(k>=0){p=k;break}}
+  if(p<0) return body.slice(0,150);
+  const a=Math.max(0,p-50), e=Math.min(body.length,p+120);
+  return (a>0?"…":"")+body.slice(a,e)+(e<body.length?"…":"");
+}
+
+/* ---------- Estado e helpers de tela ---------- */
+const TABS=[["inicio","Início"],["fazer","Como fazer"],["suporte","Problemas"],["modulos","Guias por tema"],["referencia","Referência"]];
+let faqCat="Todas", colGroup="Todas", sType="Todos";
+const pageH=(t,d)=>`<div class="page-h"><h1>${t}</h1>${d?`<p class="lead">${d}</p>`:""}</div>`;
+const helpHtml=()=>`<div class="help"><b>Não encontrou o que procurava?</b> Fale com o suporte da Casa Magalhães.</div>`;
+const modCard=m=>`<a class="card" href="#modulos-${m.id}"><span class="cap">${m.ext?"Fonte externa":"Manual "+m.cap}</span><h3>${esc(NAMES[m.id])}</h3><p>${esc(m.s)}</p></a>`;
+const groupedCards=()=>GROUPS.map(([g,ids])=>[g,ids.filter(i=>roleOk(modById(i).r))]).filter(x=>x[1].length).map(([g,ids])=>`<h3 class="grp-h">${g}</h3><div class="grid">${ids.map(i=>modCard(modById(i))).join("")}</div>`).join("");
+const trackCard=t=>`<a class="card start" href="#trilhas-${t.id}"><span class="cap">Primeiros passos</span><h3>${esc(t.t)}</h3><p>${esc(t.d)}</p></a>`;
+const startCards=()=>{const l=TRACKS.filter(t=>roleOk(TR_ROLE[t.id]||"fga"));return l.length?`<h3 class="grp-h">Roteiros de primeiros passos</h3><div class="grid">${l.map(trackCard).join("")}</div>`:""};
+function taskHtml(t,open){
+  const rel=(t.rel||[]).map(i=>FAQ.find(f=>f.id===i)).filter(Boolean);
+  return `<details class="faq" id="task-${t.id}" ${open?"open":""}><summary><span>${esc(t.t)}<br>${rtags(t.r)}</span></summary><div class="ans">
+   <ol class="st">${t.s.map(x=>`<li><span>${esc(x)}</span></li>`).join("")}</ol>
+   ${t.n?`<div class="tip"><b>Importante.</b> ${esc(t.n)}</div>`:""}
+   <div class="acts"><a href="#modulos-${t.m}">Guia completo: ${esc(NAMES[t.m])}</a>${rel.map(f=>`<a href="#suporte-${f.id}">${esc(f.q)}</a>`).join("")}</div></div></details>`;
+}
+
+/* ---------- Telas ---------- */
+function vInicio(){
+  const R=ROLES.find(x=>x[0]===role);
+  const tks=(role?TASKS.filter(t=>roleOk(t.r)).slice(0,8):POPT[""].map(i=>TASKS.find(t=>t.id===i)));
+  const prs=(POPF[role]||POPF[""]).map(id=>FAQ.find(f=>f.id===id)).filter(Boolean);
+  const rec=store.get("rhid-rec",[]).map(modById).filter(Boolean);
+  const sug=["esqueci de bater o ponto","justificar falta","atestado","senha","relógio","5x2","banco de horas"];
+  const start=R?trackCard(TRACKS.find(t=>t.id===R[3])):"";
+  return `<section class="hero2"><h1>Como podemos ajudar?</h1><p>Digite sua dúvida ou escolha abaixo o que você quer fazer.</p>
+    <div class="big"><input id="q2" type="search" autocomplete="off" placeholder="Ex.: esqueci de bater o ponto" aria-label="Digite sua dúvida"></div>
+    <div class="sugs"><span>Mais buscados:</span>${sug.map(s=>`<button class="chip" type="button" data-sug="${esc(s)}">${esc(s)}</button>`).join("")}</div></section>
+  <div class="notice"><span><b>Novidade:</b> nova jornada (escala 5x2) a partir de 16/12/2026.</span><a href="#modulos-escala-5x2">Entenda o que muda</a></div>
+  <h2 class="sec-h first">Quem está consultando?</h2>
+  <div class="roles">${ROLES.map(r=>`<button class="role" type="button" data-roletoggle="${r[0]}" aria-pressed="${role===r[0]}"><b>${r[1]}</b><span>${r[2]}</span></button>`).join("")}</div>
+  <p class="src" style="margin:.5rem 0 0">${role?`Mostrando o que importa para ${esc(R[1].toLowerCase())}. Toque de novo no perfil para ver tudo.`:"Escolha seu perfil para ver só o que importa para você."}</p>
+  ${start?`<div class="grid" style="margin-top:1rem">${start}</div>`:""}
+  <h2 class="sec-h">O que você quer fazer?</h2>
+  <div class="grid">${tks.map(t=>`<a class="card" href="#fazer-${t.id}"><span class="cap">${t.g}</span><h3>${esc(t.t)}</h3></a>`).join("")}</div>
+  <p class="more"><a href="#fazer">Ver todos os passo a passo →</a></p>
+  <h2 class="sec-h">Está com algum problema?</h2>
+  <div class="grid">${prs.map(f=>`<a class="card" href="#suporte-${f.id}"><span class="cap">${f.c}</span><h3>${esc(f.q)}</h3></a>`).join("")}</div>
+  <p class="more"><a href="#suporte">Ver todos os problemas e dúvidas →</a></p>
+  ${rec.length?`<h2 class="sec-h">Continue de onde parou</h2><div class="chips">${rec.map(m=>`<a class="chip" href="#modulos-${m.id}">${esc(NAMES[m.id])}</a>`).join("")}</div>`:""}
+  <h2 class="sec-h">Guias por tema</h2>${groupedCards()}`;
+}
+
+function vFazer(id){
+  const list=TASKS.filter(t=>roleOk(t.r)||t.id===id);
+  const groups=[...new Set(TASKS.map(t=>t.g))];
+  return pageH("Como fazer","Passo a passo das tarefas do dia a dia, na ordem em que aparecem na tela.")+roleChips()+
+  `<div class="tools"><span class="src">${list.length} passo${list.length>1?"s":""} a passo</span><span><button class="reset" type="button" data-expand="1">Expandir todos</button> · <button class="reset" type="button" data-expand="0">Recolher todos</button></span></div>`+
+  groups.map(g=>{const l=list.filter(t=>t.g===g);return l.length?`<h3 class="grp-h">${g}</h3>`+l.map(t=>taskHtml(t,t.id===id)).join(""):""}).join("")+helpHtml();
+}
+
+function sideNav(cur){
+  const gs=GROUPS.map(([g,ids])=>[g,ids.filter(i=>roleOk(modById(i).r)||i===cur)]).filter(x=>x[1].length);
+  return `<aside class="side"><details id="sideDet"><summary><span>${esc(cur?NAMES[cur]:"Todos os guias")}</span></summary><nav aria-label="Guias por tema">${
+    gs.map(([g,ids])=>`<div class="sg">${g}</div>${ids.map(i=>`<a href="#modulos-${i}" ${i===cur?'aria-current="page"':""}>${esc(NAMES[i])}</a>`).join("")}`).join("")}</nav></details></aside>`;
+}
+
+function vModulos(id){
+  const m=modById(id);
+  if(!m) return `<div class="layout">${sideNav("")}<div>${pageH("Guias por tema","Cada guia explica uma área do sistema: onde fica no menu, o passo a passo e dicas. Para uma tarefa específica, use Como fazer.")}${roleChips()}${startCards()}${groupedCards()}</div></div>`;
+  const rec=store.get("rhid-rec",[]).filter(x=>x!==id); rec.unshift(id); store.set("rhid-rec",rec.slice(0,5));
+  const ord=ORDER.filter(x=>roleOk(modById(x).r)||x===id);
+  const i=ord.indexOf(id), pv=modById(ord[i-1]), nx=modById(ord[i+1]), rel=FAQ.filter(f=>f.m===id), relT=TASKS.filter(t=>t.m===id);
+  return `<div class="layout">${sideNav(id)}<div>
+  <div class="crumb"><a href="#modulos">Guias por tema</a><span>›</span><span>${esc(groupOf(id))}</span><span>›</span><b>${esc(NAMES[id])}</b></div>
+  <article class="mod"><span class="cap">${m.ext?"Fonte externa":"Manual "+m.cap}</span><h2>${esc(m.t)}</h2><p class="lead">${esc(m.s)}</p>
+   ${m.note?`<div class="tip"><b>Atenção.</b> ${esc(m.note)}</div>`:""}
+   ${m.ext?"":`<div class="path"><code>${esc(m.path)}</code><button class="copy" type="button" data-copy="${esc(m.path)}">Copiar caminho</button></div>`}
+   ${m.b.length>2?`<div class="toc"><span class="src">Nesta página:</span>${m.b.map(([h],k)=>`<button class="chip" type="button" data-jump="sec-${k}">${esc(h)}</button>`).join("")}</div>`:""}
+   ${m.b.map(([h,l],k)=>`<h3 id="sec-${k}">${esc(h)}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
+   ${m.tip?`<div class="tip"><b>Dica.</b> ${esc(m.tip)}</div>`:""}
+   ${m.src?`<div class="rel"><h3>Fontes</h3>${m.src.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>`:""}
+   ${relT.length?`<div class="rel"><h3>Passo a passo relacionado</h3>${relT.map(t=>`<a href="#fazer-${t.id}">${esc(t.t)}</a>`).join("")}</div>`:""}
+   ${rel.length?`<div class="rel"><h3>Problemas e dúvidas relacionados</h3>${rel.map(f=>`<a href="#suporte-${f.id}">${esc(f.q)}</a>`).join("")}</div>`:""}
+  </article>
+  <div class="pager">${pv?`<a href="#modulos-${pv.id}"><small>Anterior</small>${esc(NAMES[pv.id])}</a>`:"<span></span>"}${nx?`<a class="r" href="#modulos-${nx.id}"><small>Próximo</small>${esc(NAMES[nx.id])}</a>`:""}</div></div></div>`;
+}
+
+function vSuporte(id){
+  const base=FAQ.filter(f=>roleOk(f.r));
+  const cats=["Todas",...new Set(base.map(f=>f.c))];
+  if(!cats.includes(faqCat)) faqCat="Todas";
+  const cnt=c=>c==="Todas"?base.length:base.filter(f=>f.c===c).length;
+  const list=FAQ.filter(f=>(roleOk(f.r)&&(faqCat==="Todas"||f.c===faqCat))||f.id===id);
+  return pageH("Problemas e dúvidas","Veja o que está acontecendo e a resposta direta. Se não encontrar, use a busca.")+roleChips()+
+  `<div class="chips">${cats.map(c=>`<button class="chip" type="button" data-cat="${c}" aria-pressed="${c===faqCat}">${c} <small>${cnt(c)}</small></button>`).join("")}</div>
+  <div class="tools"><span class="src">${list.length} pergunta${list.length>1?"s":""}</span><span><button class="reset" type="button" data-expand="1">Expandir todas</button> · <button class="reset" type="button" data-expand="0">Recolher todas</button></span></div>`+
+  list.map(f=>`<details class="faq" id="faq-${f.id}" ${f.id===id?"open":""}><summary><span>${esc(f.q)}<br><span class="tag">${f.c}</span></span></summary><div class="ans">${f.a}<div class="acts"><a href="#modulos-${f.m}">Guia completo: ${esc(NAMES[f.m])}</a></div></div></details>`).join("")+helpHtml();
+}
+
+function vTrilhas(id){
+  const done=store.get("rhid-trilhas",{});
+  const R=ROLES.find(x=>x[0]===role);
+  const cur=TRACKS.find(t=>t.id===id)||(R&&TRACKS.find(t=>t.id===R[3]))||TRACKS[0];
+  const d=done[cur.id]||[], n=d.length, pct=Math.round(100*n/cur.st.length), next=cur.st.findIndex((_,k)=>!d.includes(k));
+  return pageH("Primeiros passos","Um roteiro para quem está começando. Siga as etapas na ordem e marque cada uma ao concluir. O progresso fica salvo neste navegador.")+
+  `<div class="pills">${TRACKS.map(t=>{const c=(done[t.id]||[]).length;return `<a class="pill" href="#trilhas-${t.id}" ${t.id===cur.id?'aria-current="page"':""}><span>${esc(t.t)}</span><small>${c}/${t.st.length}</small></a>`}).join("")}</div>
+  <section class="track"><div class="track-h"><h2>${esc(cur.t)}</h2><span class="src">${n} de ${cur.st.length} etapas${n===cur.st.length?" · concluída":""}</span></div>
+  <p class="src" style="margin:.25rem 0 0">${esc(cur.d)}</p><div class="prog"><i style="width:${pct}%"></i></div>
+  <button class="reset" type="button" data-reset="${cur.id}">Limpar marcações</button>
+  <ul class="steps">${cur.st.map((s,k)=>`<li class="${d.includes(k)?"done":""}"><input type="checkbox" id="c-${cur.id}-${k}" data-t="${cur.id}" data-k="${k}" ${d.includes(k)?"checked":""}><label for="c-${cur.id}-${k}"><span class="t">${esc(s[0])}</span>${k===next?' <span class="tag nx">Próxima</span>':""}<span class="note">${esc(s[2])} <a href="#modulos-${s[1]}">Ver guia</a></span></label></li>`).join("")}</ul></section>`;
+}
+
+function vReferencia(sub){
+  const s=sub==="glossario"?"glossario":"colunas";
+  const pills=`<div class="pills"><a class="pill" href="#referencia-colunas" ${s==="colunas"?'aria-current="page"':""}><span>Colunas da apuração</span><small>${COLS.length}</small></a><a class="pill" href="#referencia-glossario" ${s==="glossario"?'aria-current="page"':""}><span>Glossário</span><small>${GLOS.length}</small></a></div>`;
+  if(s==="glossario"){
+    const g=[...GLOS].sort((a,b)=>a[0].localeCompare(b[0],"pt"));
+    return pageH("Referência","Siglas e termos que aparecem no sistema e nos relatórios.")+pills+
+    `<dl class="gloss">${g.map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>`;
+  }
+  const groups=["Todas",...new Set(COLS.map(c=>c[2]))];
+  const rows=COLS.filter(c=>colGroup==="Todas"||c[2]===colGroup);
+  return pageH("Referência","O que cada coluna da tela de Apuração de ponto mostra. Use para entender de onde vem cada valor.")+pills+
+  `<div class="chips">${groups.map(g=>`<button class="chip" type="button" data-colg="${g}" aria-pressed="${g===colGroup}">${g}</button>`).join("")}</div>
+  <div class="tbl"><table><thead><tr><th>Coluna</th><th>O que mostra</th><th>Grupo</th></tr></thead><tbody>${rows.map(c=>`<tr><td class="n">${esc(c[0])}</td><td>${esc(c[1])}</td><td><span class="tag">${esc(c[2])}</span></td></tr>`).join("")}</tbody></table></div>`;
+}
+
+function vBusca(q){
+  const {list:all,partial}=search(q);
+  if(!all.length) return pageH("Nada encontrado")+`<div class="empty">Não achamos resultados para «${esc(q)}». Tente outras palavras ou comece por um destes atalhos.</div>
+    <div class="chips" style="margin-top:1rem">${["marcar-celular","esqueci","justificar","cartao"].map(i=>TASKS.find(t=>t.id===i)).map(t=>`<a class="chip" href="#fazer-${t.id}" data-go>${esc(t.t)}</a>`).join("")}</div>`+helpHtml();
+  const types=TYPES.filter(t=>all.some(i=>i.type===t));
+  if(sType!=="Todos"&&!types.includes(sType)) sType="Todos";
+  const r=all.filter(i=>sType==="Todos"||i.type===sType);
+  return pageH(`${all.length} resultado${all.length>1?"s":""}`,partial?`para «${esc(q)}». Não achamos todas as palavras juntas, então estes resultados têm pelo menos uma delas.`:`para «${esc(q)}». Enter abre o primeiro.`)+
+  `<div class="chips">${["Todos",...types].map(t=>`<button class="chip" type="button" data-stype="${t}" aria-pressed="${t===sType}">${t} <small>${t==="Todos"?all.length:all.filter(i=>i.type===t).length}</small></button>`).join("")}</div>`+
+  r.slice(0,40).map(i=>`<a class="res" href="${i.href}" data-go><div class="tt"><span class="tag">${i.type}</span>${hl(i.title,q)}</div><div class="sn">${hl(snippet(i.body,q),q)}</div></a>`).join("")+helpHtml();
+}
+
+/* ---------- Roteamento ---------- */
+const view=$("#view"), qEl=$("#q"), box=$("#searchBox");
+function setHH(){document.documentElement.style.setProperty("--hh",$("header.top").offsetHeight+"px")}
+function syncSide(){const d=$("#sideDet");if(d)d.open=matchMedia("(min-width:821px)").matches}
+function parse(){
+  const raw=(location.hash||"#inicio").slice(1), k=raw.indexOf("-");
+  let area=k<0?raw:raw.slice(0,k), id=k<0?"":raw.slice(k+1);
+  if(area==="colunas"||area==="glossario"){id=area;area="referencia"}
+  return [area,id];
+}
+function route(scroll=true){
+  const [area,id]=parse(), q=qEl.value.trim();
+  const AREAS={inicio:vInicio,fazer:()=>vFazer(id),trilhas:()=>vTrilhas(id),suporte:()=>vSuporte(id),modulos:()=>vModulos(id),referencia:()=>vReferencia(id)};
+  const known=!!AREAS[area], tabOf=area==="trilhas"?"modulos":area;
+  document.body.classList.toggle("home",!q&&(!known||area==="inicio"));
+  $("#tabs").innerHTML=TABS.map(([a,l])=>`<a href="#${a}" ${(!q&&a===tabOf)?'aria-current="page"':""}>${l}</a>`).join("");
+  setHH();
+  if(q){view.innerHTML=vBusca(q);if(scroll)scrollTo(0,0);return}
+  view.innerHTML=(AREAS[area]||vInicio)(); syncSide();
+  if(id&&(area==="suporte"||area==="fazer")){const el=document.getElementById((area==="fazer"?"task-":"faq-")+id); if(el){el.scrollIntoView({block:"start"});return}}
+  if(scroll)scrollTo(0,0);
+}
+addEventListener("hashchange",()=>route());
+addEventListener("resize",()=>{setHH();syncSide()});
+function setQuery(v){const was=!!qEl.value;qEl.value=v;box.classList.toggle("has",!!v);if(!was)sType="Todos";route()}
+function openFirst(v){const r=search(v).list[0]; if(r){const h=r.href;setQuery("");if(location.hash===h)route();else location.hash=h}}
+function focusSearch(){const el=document.body.classList.contains("home")?$("#q2"):qEl;if(el){el.focus();if(el.select)el.select()}}
+qEl.addEventListener("input",()=>setQuery(qEl.value));
+qEl.addEventListener("keydown",e=>{if(e.key==="Enter")openFirst(qEl.value)});
+$("#clr").addEventListener("click",()=>{setQuery("");focusSearch()});
+addEventListener("keydown",e=>{
+  if(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();focusSearch()}
+  if(e.key==="Escape"&&document.activeElement===qEl){setQuery("")}
+});
+view.addEventListener("input",e=>{
+  if(e.target.id==="q2"){const v=e.target.value;setQuery(v);qEl.focus();qEl.setSelectionRange(v.length,v.length)}
+});
+view.addEventListener("keydown",e=>{if(e.target.id==="q2"&&e.key==="Enter")openFirst(e.target.value)});
+view.addEventListener("click",e=>{
+  const t=e.target;
+  const go=t.closest("[data-go]"); if(go){setTimeout(()=>{if(qEl.value){setQuery("")}},0);return}
+  const rl=t.closest("[data-role]"); if(rl){setRole(rl.dataset.role);route(false);return}
+  const rt=t.closest("[data-roletoggle]"); if(rt){setRole(role===rt.dataset.roletoggle?"":rt.dataset.roletoggle);route(false);return}
+  const sug=t.closest("[data-sug]"); if(sug){setQuery(sug.dataset.sug);qEl.focus();return}
+  const cat=t.closest("[data-cat]"); if(cat){faqCat=cat.dataset.cat;view.innerHTML=vSuporte(parse()[1]);return}
+  const cg=t.closest("[data-colg]"); if(cg){colGroup=cg.dataset.colg;view.innerHTML=vReferencia("colunas");return}
+  const st=t.closest("[data-stype]"); if(st){sType=st.dataset.stype;view.innerHTML=vBusca(qEl.value.trim());return}
+  const cp=t.closest("[data-copy]"); if(cp){copyText(cp.dataset.copy,cp,"Copiar caminho");return}
+  const ex=t.closest("[data-expand]"); if(ex){document.querySelectorAll("details.faq").forEach(d=>d.open=ex.dataset.expand==="1");return}
+  const jp=t.closest("[data-jump]"); if(jp){const el=document.getElementById(jp.dataset.jump);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
+  const rs=t.closest("[data-reset]"); if(rs){const d=store.get("rhid-trilhas",{});delete d[rs.dataset.reset];store.set("rhid-trilhas",d);view.innerHTML=vTrilhas(rs.dataset.reset);return}
+});
+view.addEventListener("change",e=>{
+  const c=e.target.closest("input[data-t]"); if(!c) return;
+  const t=c.dataset.t,k=+c.dataset.k,d=store.get("rhid-trilhas",{}),a=new Set(d[t]||[]);
+  c.checked?a.add(k):a.delete(k); d[t]=[...a]; store.set("rhid-trilhas",d);
+  const idc=c.id; view.innerHTML=vTrilhas(t); const el=document.getElementById(idc); if(el)el.focus({preventScroll:true});
+});
+/* botão voltar ao topo */
+const up=document.createElement("button");up.className="up";up.type="button";up.hidden=true;up.setAttribute("aria-label","Voltar ao topo");up.textContent="↑";
+up.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));document.body.appendChild(up);
+addEventListener("scroll",()=>{up.hidden=scrollY<700},{passive:true});
+matchMedia("(min-width:821px)").addEventListener("change",syncSide);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setHH);
+route();
+</script>
+
+</body></html>
